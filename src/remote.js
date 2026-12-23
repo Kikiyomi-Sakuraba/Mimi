@@ -65,6 +65,13 @@ export function pairUI(dialog) {
               '接続できるブラウザーは1つです。切り替えるにはペアリングを解除し、新しいコードで接続します。',
             )
     root.append(hint)
+    if(native?.about){
+      const guide=document.createElement('button')
+      guide.className='boxed'
+      guide.textContent=tr('ブラウザー連携ガイド')
+      guide.onclick=()=>native.about('open','browser').then(e=>{if(e)msg(tr('操作に失敗しました'))})
+      root.append(guide)
+    }
     $('button', root).onclick = async () => {
       if (state === 'offline') return native.pair()
       if (state === 'ready' && !confirm(tr('専用タブを閉じてペアリングを解除しますか？'))) return

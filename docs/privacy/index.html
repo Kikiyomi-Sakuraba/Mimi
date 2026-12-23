@@ -3,7 +3,7 @@
 <header><b>Mimi Companion　·　Chrome / Firefox</b>　<a href="#en">English</a></header>
 <h1>プライバシーポリシー</h1>
 Mimi Companion は、同じパソコン上の Windows アプリ Mimi で選んだ動画を Chrome または Firefox で再生し、Mimi から操作できるようにします。
-<h2>接続と保存</h2>
+<h2>Mimi 本体の更新確認</h2><p>手動確認時、または起動時の自動確認を有効にした場合（初期オフ、24時間に1回まで）、GitHub APIに公開版の一覧を問い合わせます。GitHubにはIPアドレスやリクエスト情報が伝わります。音源名、再生履歴、接続情報は送りません。設定と最終確認時刻を端末内に保存します。</p><h2>接続と保存</h2>
 入力された接続コードで Mimi とペアリングし、自動再接続のためにポート番号と認証用の鍵を ブラウザーの拡張機能用ローカルストレージに保存します。通信には同じ端末のループバック接続（127.0.0.1）を使用します。接続コードは他人に渡さないでください。ペアリングを解除すると拡張機能側の保存済み接続情報を削除します。
 <h2>動画ページと再生情報</h2>
 Mimi から動画 URL と操作指示を受け取り、YouTube、ニコニコ動画、Bilibili の再生用タブを開きます。操作対象の確認にタブの URL を使い、ページのタイトル、再生位置、長さ、再生・停止状態やエラーを取得して Mimi に伝えます。再生制御や音量・左右の調整にページ内の動画・音声要素を利用します。映像や音声を録音・録画して送信することはありません。ブラウザー全体の履歴やキーボード入力を収集しません。
@@ -13,7 +13,7 @@ Mimi から動画 URL と操作指示を受け取り、YouTube、ニコニコ動
 拡張機能は再生履歴の一覧を永続保存しません。Mimi 本体は設定や保存操作に応じ、URL、タイトル、再生位置などを前回の状態、プレイリスト、セットとして端末内に保存することがあります。不要な項目は本体で削除し、必要に応じて前回の状態の復元をオフにしてください。拡張機能の削除後も本体の保存データや ブラウザーの閲覧履歴は別に管理されます。
 <p>データは上記の再生連携に限って利用します。開発者のサーバーへの収集、第三者への販売、広告、行動分析、信用評価や融資判断への利用は行いません。お問い合わせは <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/issues">GitHub Issues</a>（公開されるため接続コードや個人情報は記載しないでください）までお願いします。</p>
 <section id="en" lang="en"><h1>Privacy Policy</h1>
-Mimi Companion connects Chrome or Firefox to Mimi, a Windows desktop player on the same computer, to play and control videos you select.
+<h2>Desktop update checks</h2><p>Manual checks and optional startup checks (off by default, at most once per 24 hours) request the release list from the GitHub API. GitHub receives your IP address and request metadata. No media names, playback history or pairing data are sent. Preferences and the last check time stay on your device.</p>Mimi Companion connects Chrome or Firefox to Mimi, a Windows desktop player on the same computer, to play and control videos you select.
 <h2>Pairing</h2>
 The extension uses the code you enter to pair with Mimi over a loopback connection (127.0.0.1). It keeps the port and authentication key in browser extension local storage for reconnection until you unpair. Keep your code private.
 <h2>Playback</h2>

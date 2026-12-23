@@ -20,5 +20,5 @@ Use Node.js 24 and Python 3.11+ (available as python). Run npm ci, npm run build
 
 Mimi and the accompanying extension source are licensed under the Mozilla Public License 2.0. See LICENSE (Mimi-LICENSE.txt in Windows packages). Third-party components retain their own licenses.
 
-Source for Mimi 0.6.2 and bundled Companion 0.6.1
-https://github.com/Kikiyomi-Sakuraba/Mimi/tree/v0.6.2
+Source for Mimi 0.7.0 and bundled Companion 0.6.1
+https://github.com/Kikiyomi-Sakuraba/Mimi/tree/v0.7.0

@@ -89,6 +89,7 @@ else {
       wc.on('render-process-gone', stopLink)
       wc.on('did-start-loading', stopLink)
       const handlers = {
+        ...require("./releases.cjs").releaseHandlers(profile.dir),
         pair: remote.pair,
         unpair: remote.forget,
         command: remote.send,

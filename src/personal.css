@@ -827,3 +827,8 @@ body.wall.wallMini :is(.mini, .miniBar) {
 }
 #firefox summary {cursor:pointer;color:var(--a);font-size:13px}
 #firefox details {margin:8px 0;line-height:1.65}
+.infoGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:7px;margin:12px 0}
+.infoGrid button {white-space:normal;height:auto;min-height:34px;padding:6px}
+.releaseText {white-space:pre-wrap;overflow-wrap:anywhere;max-height:10em;overflow:auto}
+.hasUpdate::after {content:'•';color:#52cbb0}
+.aboutLink {font-size:12px;white-space:nowrap}

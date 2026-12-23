@@ -3,6 +3,7 @@ const call = (name, ...args) => ipcRenderer.invoke('mimi-' + name, ...args)
 contextBridge.exposeInMainWorld('mimi', {
   language: process.argv.find((x) => x.startsWith('--mimi-language='))?.split('=')[1],
   pair: () => call('pair'),
+  about: (action,arg) => call("about",action,arg),
   unpair: () => call('unpair'),
   command: (m) => call('command', m),
   onRemote: (fn) => {

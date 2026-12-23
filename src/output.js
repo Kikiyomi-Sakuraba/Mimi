@@ -1,3 +1,4 @@
+import {autoCheck,footer,aboutUI,bindInfo} from './about.js'
 import { tr } from './i18n.js'
 import { pairUI } from './remote.js'
 import { sizingUI, lookUI, wallUI, bindLook } from './look.js'
@@ -21,6 +22,7 @@ const row = (id, text, hint) =>
   `<label class="prefRow"><span class="grow">${text}<small>${hint}</small></span><input type="checkbox" role="switch" id="${id}"></label>`
 const canChoose = (ctx) => ctx.setSinkId && navigator.mediaDevices?.enumerateDevices
 export function setupOutput(ctx, pause, visible) {
+  autoCheck()
   const gear = $('#settings')
   gear.innerHTML = icon('gear')
   if (prefs.sink && canChoose(ctx)) {
@@ -59,7 +61,7 @@ export function setupOutput(ctx, pause, visible) {
     <p class="dim">${tr('動画サイトの音声はブラウザーの出力先から流れます。一覧にない機器はOSで選択してください。')}</p>
     ${native ? '<section id="firefox"></section>' : ''}
    </div>
-   <div data-page="data" hidden>
+   ${aboutUI()}<div data-page="data" hidden>
     <h4>${tr('保存先')}</h4>
     ${
       native
@@ -70,12 +72,13 @@ export function setupOutput(ctx, pause, visible) {
     }
    </div>
   </div>
-  <div class="prefsFoot"><span class="prefMessage" role="status"></span><small>Mimi　0.6.2</small></div>`,
+  <div class="prefsFoot"><span class="prefMessage" role="status"></span>${footer}</div>`,
       'preferences',
     )
     const r = (s) => $(s, dlg),
       message = r('.prefMessage'),
       note = (t) => (message.textContent = t)
+    bindInfo(r,note)
     if (native) pairUI(dlg)
     const store = async () => {
       try {

@@ -19,6 +19,7 @@ for (const v of R.Resource.VersionInfo.fromEntries(res.entries)) {
       InternalName: 'Mimi',
       OriginalFilename: 'Mimi.exe',
       CompanyName: 'Mimi',
+      LegalCopyright: '© 2026 Kikiyomi-Sakuraba',
     })
   }
   v.outputToResourceEntries(res.entries)

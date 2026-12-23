@@ -1,7 +1,7 @@
 {
   "name": "mimi-asmr",
   "productName": "Mimi",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Local sound player for voice works and ASMR",
   "private": true,
   "main": "desktop/main.cjs",

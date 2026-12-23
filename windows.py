@@ -20,7 +20,7 @@ output = root / 'dist' / f'Mimi-{release}-Windows-x64.zip'
 update = root / 'dist' / f'Mimi-{release}-update.zip'
 assets = [
     'package.json', 'desktop/mimi.png',
-    'desktop/i18n.cjs','desktop/language.cjs','desktop/locales.json','desktop/site.cjs','desktop/entry.cjs','desktop/companion.cjs','desktop/main.cjs', 'desktop/windows.cjs', 'desktop/width.cjs', 'desktop/media.cjs', 'desktop/preload.cjs',
+    'desktop/i18n.cjs','desktop/language.cjs','desktop/locales.json','desktop/site.cjs','desktop/entry.cjs','desktop/companion.cjs','desktop/main.cjs','desktop/releases.cjs', 'desktop/windows.cjs', 'desktop/width.cjs', 'desktop/media.cjs', 'desktop/preload.cjs',
     'desktop/profile.cjs', 'desktop/files.cjs', 'desktop/catalog.cjs',
     'dist/index.html', 'dist/styles.css', 'dist/app.js', 'dist/NOTICE.txt', 'dist/ws.cjs',
 ]
@@ -28,7 +28,7 @@ items = {f'resources/app/{item}': root / item for item in assets}
 items['Mimi-LICENSE.txt'] = root / 'LICENSE'
 items['Privacy.html'] = root / 'docs/privacy/index.html'
 items['SOURCE.md'] = root / 'SOURCE.md'
-for item in ['README.txt', 'DESIGN.md', 'Mimi-preview.png', 'BROWSER.txt'] + [folder+'/' + file for folder in ('firefox','chrome') for file in ('manifest.json','background.js','popup.html','popup.css','popup.js','player.js')]:
+for item in ['CHANGELOG.md','README.txt', 'DESIGN.md', 'Mimi-preview.png', 'BROWSER.txt'] + [folder+'/' + file for folder in ('firefox','chrome') for file in ('manifest.json','background.js','popup.html','popup.css','popup.js','player.js')]:
     items[item] = root / item
 
 for folder in ('firefox','chrome'):
