@@ -1,0 +1,829 @@
+main.fitWidth {
+  max-width: none;
+}
+.miniRoot {
+  --tools: 46px;
+  position: relative;
+  padding-right: var(--tools);
+  user-select: none;
+}
+.miniRoot[data-rows='3'] {
+  --tools: 26px;
+}
+.miniRoot .miniBar {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: var(--tools);
+  height: 30px;
+  padding: 0;
+  gap: 0;
+  border-left: 1px solid var(--line);
+}
+.miniRoot[data-rows='2'] .miniBar {
+  height: 60px;
+}
+.miniRoot[data-rows='2'] .group {
+  grid-row: 2;
+  grid-column: 1/-1;
+}
+.miniRoot[data-rows='3'] .miniBar {
+  height: 90px;
+  grid-template-columns: 1fr;
+}
+.miniBar .group {
+  color: var(--a);
+}
+.miniBar .group span {
+  display: none;
+}
+.miniRoot .miniBar button {
+  padding: 0;
+  border-radius: 3px;
+  height: 29px;
+}
+.miniRoot .miniBar .x:hover {
+  color: white;
+  background: #c74351;
+}
+.miniRoot .mini {
+  height: 30px;
+  gap: 1px;
+  padding: 0 6px 0 4px;
+  position: relative;
+  app-region: drag;
+  font-size: 12px;
+  line-height: 15px;
+}
+.miniRoot .mini .badge {
+  width: 20px;
+  justify-content: center;
+  letter-spacing: 0;
+  font-size: 11px;
+  gap: 3px;
+}
+.miniRoot .mini .badge:before {
+  width: 5px;
+  height: 5px;
+}
+.miniRoot .mini button {
+  height: 23px;
+  width: 22px;
+  padding: 0;
+  border-radius: 5px;
+}
+.miniRoot button svg {
+  width: 15px;
+  height: 15px;
+}
+.miniRoot .mini button.play {
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+}
+.miniRoot .mini button.miniVol {
+  width: 48px;
+  gap: 2px;
+  margin: 0 5px 0 2px;
+}
+.miniVol output {
+  width: 21px;
+  font: 12px monospace;
+  text-align: right;
+}
+.miniInfo {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  height: 100%;
+  position: relative;
+  padding-bottom: 4px;
+}
+.miniRoot .mini .cut {
+  flex: 1;
+  min-width: 0;
+  line-height: 18px;
+  cursor: move;
+}
+.miniRoot .mini .time {
+  display: block;
+  font: 11px monospace;
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+}
+.miniRoot .mini .time.longTime {
+  font-size: 10px;
+}
+.seekStrip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 9px;
+  cursor: pointer;
+  app-region: no-drag;
+  touch-action: none;
+}
+.miniRoot .mini progress {
+  height: 3px;
+  width: 100%;
+  margin: 4px 0 0;
+}
+.seekStrip:hover progress {
+  height: 5px;
+  margin-top: 2px;
+}
+.miniRoot .mini .volBox {
+  position: absolute;
+  left: 145px;
+  top: 2px;
+  width: min(165px, 42%);
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--rail);
+  background: var(--panel);
+  app-region: no-drag;
+  box-shadow: 0 1px 5px #0004;
+}
+.miniRoot .mini .volBox input {
+  outline-offset: 0;
+  display: block;
+  width: 100%;
+  height: 22px;
+}
+.compact #msg {
+  top: 0;
+  left: 150px;
+  max-width: calc(100% - 200px);
+  max-height: 29px;
+  line-height: 13px;
+  padding: 1px 4px;
+}
+@media (max-width: 370px) {
+  .miniRoot .mini .time {
+    display: none;
+  }
+}
+/* Theme colors follow the channel in both the main view and the separate mini document. */
+:root body [data-channel='0'] {
+  --a: var(--channel0);
+}
+:root body [data-channel='1'] {
+  --a: var(--channel1);
+}
+:root body [data-channel='2'] {
+  --a: var(--channel2);
+}
+body nav .on {
+  background: color-mix(in srgb, var(--a) 18%, transparent);
+  color: var(--a);
+}
+body.wall {
+  isolation: isolate;
+}
+body.wall:not(.compact, .miniRoot)::before,
+body.wall.wallMini:is(.compact, .miniRoot)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--photo) var(--anchor) / var(--fit) var(--repeat);
+  opacity: var(--opacity);
+}
+:root body.wall article,
+body.wall.wallMini :is(.mini, .miniBar) {
+  background: color-mix(in srgb, var(--panel) var(--solid), transparent);
+  backdrop-filter: blur(var(--frost));
+}
+body.wall .queue {
+  background: linear-gradient(color-mix(in srgb, var(--field) 16%, transparent), transparent);
+}
+:root body.wall header {
+  background: color-mix(in srgb, var(--field) 88%, transparent);
+  backdrop-filter: blur(var(--frost));
+}
+body.wall .wave {
+  background: color-mix(in srgb, var(--field) 88%, transparent);
+}
+body.wall :is(.title, .badge, .row, .miniInfo) {
+  text-shadow: 0 1px 3px var(--field);
+}
+dialog.preferences {
+  width: 550px;
+  height: min(578px, calc(100dvh - 32px));
+}
+dialog.preferences.previewing::backdrop {
+  background: #08091030;
+}
+dialog.preferences .prefTabs button {
+  padding: 9px 5px;
+  flex: auto;
+}
+dialog.preferences .prefTabs button svg {
+  width: 15px;
+  height: 15px;
+}
+.prefContent .widthHelp {
+  margin: 5px 0 0;
+}
+.prefContent .resetColors,
+#resetWall {
+  font-size: 12px;
+  padding: 4px 8px;
+  color: var(--soft);
+}
+.colorRows {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+  background: var(--field);
+}
+.colorRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 94px;
+  gap: 15px;
+  align-items: center;
+  padding: 9px 0;
+  font-size: 13px;
+}
+.colorRow + .colorRow {
+  border-top: 1px solid var(--line);
+}
+.colorRow label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.colorRow input[type='color'] {
+  cursor: pointer;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.colorRow input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.colorRow input::-webkit-color-swatch {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.colorRow select,
+.colorRow input[type='text'] {
+  padding: 6px 8px;
+  width: 100%;
+  min-width: 0;
+  background: var(--panel);
+  font-size: 12px;
+}
+.colorRow input[type='text'] {
+  text-transform: uppercase;
+  font: 13px monospace;
+  text-align: center;
+}
+.colorRow small {
+  padding-left: 8px;
+}
+.lookRange {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  font-size: 13px;
+  min-height: 40px;
+}
+.lookRange input {
+  max-width: 60%;
+  margin-left: auto;
+}
+.lookRange output {
+  width: 46px;
+  font-size: 12px;
+  text-align: right;
+  color: var(--a);
+}
+.photoSample {
+  background: var(--field);
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 68px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--dim);
+}
+.photoSample.present {
+  background: var(--photo) center / cover;
+}
+.photoSample.present svg {
+  display: none;
+}
+.photoLine {
+  gap: 16px;
+}
+.photoLine button {
+  font-size: 13px;
+}
+.photoLine small {
+  display: block;
+  margin-top: 6px;
+}
+.wallSelect {
+  margin: 15px 0 8px;
+  font-size: 13px;
+}
+.wallSelect select {
+  flex: 1;
+}
+.prefContent [data-page='wall'] .prefRow {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding: 14px 0;
+}
+@media (max-width: 520px) {
+  dialog.preferences .prefTabs button svg {
+    display: none;
+  }
+  .colorRows {
+    padding: 0 6px;
+  }
+  .colorRow {
+    grid-template-columns: 1fr 1fr 78px;
+    gap: 4px;
+  }
+  .colorRow select,
+  .colorRow input[type='text'] {
+    padding: 6px 2px;
+  }
+  .colorRow label {
+    gap: 6px;
+  }
+  .colorRow small {
+    padding: 0;
+  }
+  .lookRange {
+    gap: 6px;
+  }
+  .lookRange input {
+    max-width: 46%;
+  }
+}
+.title button.clock,
+.miniRoot .mini button.clock {
+  display: block;
+  app-region: no-drag;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 0;
+  color: var(--dim);
+}
+.miniRoot .mini button.clock {
+  width: auto;
+  height: 20px;
+  padding: 0;
+}
+.title button.clock:hover,
+.miniRoot .mini button.clock:not(:disabled):hover {
+  color: var(--a);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@container (max-width:366px) {
+  .title button.clock {
+    text-align: right;
+  }
+}
+body.photoDrag main,
+dialog.photoDrag .photoLine {
+  outline: 2px dashed var(--a);
+  outline-offset: -5px;
+  border-radius: 10px;
+}
+body.photoDrag main:after {
+  content: var(--photoDropText,'背景画像に設定');
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--a);
+  padding: 16px 28px;
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--a);
+  pointer-events: none;
+  z-index: 10;
+}
+.itemForm,
+.itemForm label:not(.flex) {
+  display: grid;
+  gap: 12px;
+}
+.itemForm {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+}
+.itemForm input,
+.itemForm select,
+.itemForm textarea,
+#firefox input[readonly] {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  background: var(--field);
+  color: inherit;
+  border: 1px solid var(--rail);
+  padding: 9px;
+  border-radius: 7px;
+  font: inherit;
+}
+.itemForm input:disabled {
+  opacity: 0.35;
+}
+.itemForm select {
+  flex: 1.4;
+}
+.itemForm [role='alert'] {
+  color: var(--hot);
+}
+.itemForm [role='alert']:empty {
+  display: none;
+}
+.itemForm .dim,
+.itemForm small,
+.webPanel small {
+  color: var(--dim);
+}
+.segment {
+  display: block;
+  font: 11px monospace;
+  margin-top: 2px;
+  color: var(--a);
+}
+.row .pencil {
+  color: var(--dim);
+  opacity: 0.6;
+}
+.row:hover .pencil,
+.row .pencil:focus-visible {
+  opacity: 1;
+  color: var(--a);
+}
+.row .pencil svg {
+  width: 15px;
+}
+.wave[data-clip]::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 4px 6px 19px 19px;
+  background: linear-gradient(
+    90deg,
+    #07091688 var(--lo),
+    var(--a) var(--lo) calc(var(--lo) + 2px),
+    transparent calc(var(--lo) + 2px) calc(var(--hi) - 2px),
+    var(--a) calc(var(--hi) - 2px) var(--hi),
+    #07091688 var(--hi)
+  );
+}
+#firefox {
+  display: block;
+}
+#firefox input[readonly] {
+  font: 12px monospace;
+  user-select: text;
+}
+.webPanel {
+  display: grid;
+  gap: 17px;
+  background: var(--field);
+  border-radius: 10px;
+  padding: 16px;
+  color: var(--a);
+}
+.webPanel input[type='range'] {
+  width: 100%;
+  background: var(--rail);
+  accent-color: var(--a);
+}
+.webPanel.blocked {
+  box-shadow: inset 3px 0 var(--a);
+}
+.webPanel.blocked .flex:first-child {
+  flex-wrap: wrap;
+}
+.webPanel.blocked small {
+  white-space: pre-line;
+  color: var(--soft);
+  line-height: 1.55;
+}
+.webPanel.blocked .flex:first-child button {
+  color: var(--a);
+  border-color: var(--a);
+}
+.webPanel[hidden],
+.webSource .wave,
+.webSource:not(.live) .equalizer,
+article.live .webPanel {
+  display: none;
+}
+.webSource:not(.live) .modes .eq {
+  opacity: 0.42;
+  pointer-events: none;
+}
+@container (max-width:380px) {
+  .row {
+    gap: 5px;
+  }
+  .row .cover {
+    display: none;
+  }
+  .queue section {
+    gap: 5px;
+  }
+}
+.webPanel {
+  margin: 0 4%;
+  gap: 8px;
+  align-content: space-evenly;
+  min-height: clamp(112px, 16vh, 185px);
+  padding: 10px 16px;
+}
+.webPanel input[type='range'] {
+  background-color: transparent;
+  background-image: linear-gradient(var(--rail), var(--rail));
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.itemForm .flex {
+  margin: 0;
+}
+.itemForm strong {
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--a);
+}
+
+.itemForm small {
+  line-height: 1.65;
+}
+dialog.itemDialog {
+  width: min(500px, 96vw);
+}
+.itemForm .clipHead {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.itemForm .resetClip,
+.itemForm :is(.here, .until) {
+  font-size: 12px;
+  padding: 4px 7px;
+  color: var(--a);
+}
+.itemForm .resetClip {
+  margin-right: 0;
+}
+.rangeWrap {
+  padding: 0 18px;
+  margin: -3px 0 0;
+}
+.dual {
+  height: 32px;
+  position: relative;
+  touch-action: none;
+  cursor: pointer;
+}
+.dual .line {
+  height: 12px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--rail) var(--a0),
+    color-mix(in srgb, var(--a) 48%, var(--field)) var(--a0) var(--a1),
+    var(--rail) var(--a1)
+  );
+}
+.dual i {
+  position: absolute;
+  height: 12px;
+  top: 10px;
+  width: 2px;
+  background: var(--soft);
+}
+.dual .handle {
+  height: 32px;
+  width: 20px;
+  position: absolute;
+  padding: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.dual .left {
+  left: var(--a0);
+  transform: translateX(-86%);
+}
+.dual .right {
+  left: var(--a1);
+  transform: translateX(-14%);
+}
+.dual .handle:after {
+  content: '';
+  width: 8px;
+  height: 26px;
+  border: 2px solid var(--panel);
+  border-radius: 5px;
+  background: var(--a);
+  position: absolute;
+}
+.dual .left:after {
+  right: -3px;
+}
+.dual .right:after {
+  left: -3px;
+}
+.dual .handle:is(:hover, :focus-visible):after {
+  background: color-mix(in srgb, var(--a) 70%, white);
+}
+.dual.unknown {
+  opacity: 0.4;
+  cursor: default;
+}
+.itemForm .ends {
+  color: var(--dim);
+  font: 12px monospace;
+  margin: 0 -9px;
+}
+.boundFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.boundFields > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 2px;
+}
+.boundFields input {
+  grid-column: 1/-1;
+  grid-row: 2;
+  text-align: center;
+  font: 16px monospace;
+  color: var(--a);
+  padding: 8px;
+}
+.boundFields select {
+  background: var(--panel);
+  border: 0;
+  padding: 0;
+  max-width: 105px;
+  font-size: 13px;
+}
+.boundFields button {
+  justify-self: end;
+}
+.fadeFields {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.fadeFields button {
+  flex: 1;
+  font-size: 13px;
+  padding: 9px 6px;
+  gap: 5px;
+}
+.fadeFields button[aria-pressed='true'] {
+  border-color: var(--a);
+  background: var(--wash);
+  color: var(--a);
+}
+.fadeFields input {
+  max-width: 65px;
+  padding: 8px;
+}
+.fadeFields svg {
+  width: 16px;
+}
+.itemActions {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.itemForm [role='alert']:empty {
+  display: none;
+}
+@media (max-width: 435px) {
+  .boundFields > div {
+    grid-template-columns: 1fr;
+  }
+  .boundFields button {
+    justify-self: center;
+  }
+  .fadeFields button {
+    font-size: 12px;
+  }
+  .itemDialog .itemActions {
+    gap: 2px;
+  }
+}
+.approveVideo[hidden] {
+  display: none;
+}
+.cover.fileIcon {
+  position: relative;
+  overflow: hidden;
+}
+.cover.fileIcon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.cover.fileIcon img.loaded {
+  opacity: 1;
+  background: var(--field);
+}
+
+/* Keep long localized labels readable at the minimum window size. */
+.prefRow #language {
+  width: auto;
+  max-width: 52%;
+}
+html:not(:lang(ja)) dialog.preferences .prefTabs button {
+  white-space: normal;
+  line-height: 1.3;
+  padding: 8px 4px;
+}
+html:lang(en) dialog.preferences .prefTabs button svg,
+html:lang(ko) dialog.preferences .prefTabs button svg {
+  display: none;
+}
+html:lang(ko) .prefContent {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+html:lang(en) .boundFields > div {
+  grid-template-columns: minmax(0,1fr);
+}
+html:lang(en) .boundFields :is(button,select,label) {
+  justify-self: center;
+  text-align: center;
+  max-width: 100%;
+}
+html:lang(en) .mix .center {
+  width: 52px;
+  padding-inline: 4px;
+}
+@media (max-width: 545px) {
+  html:lang(en) .preferences .prefTabs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  html:lang(en) .preferences .prefTabs button {
+    grid-column: span 2;
+  }
+  html:lang(en) .preferences .prefTabs button:nth-child(n+4) {
+    grid-column: span 3;
+  }
+}
+
+/* Use the actual client height, including fractional Windows DPI rounding. */
+body.compact #compact.miniRoot {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body.compact #compact .mini {
+  flex: 1 1 0;
+  min-height: 0;
+}
+body.compact #compact .miniBar {
+  height: 100%;
+  grid-auto-rows: 1fr;
+  align-items: center;
+}
+body.wall.wallMini :is(.mini, .miniBar) {
+  backdrop-filter: blur(calc(var(--frost) * 0.25));
+}
+#firefox summary {cursor:pointer;color:var(--a);font-size:13px}
+#firefox details {margin:8px 0;line-height:1.65}

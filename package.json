@@ -1,0 +1,26 @@
+{
+  "name": "mimi-asmr",
+  "productName": "Mimi",
+  "version": "0.6.2",
+  "description": "Local sound player for voice works and ASMR",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && electron .",
+    "test": "node --test test/*.test.js",
+    "win": "npm run build && python windows.py"
+  },
+  "dependencies": {
+    "mediabunny": "1.66.8",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "resedit": "^2.0.3"
+  },
+  "license": "MPL-2.0",
+  "repository": "github:Kikiyomi-Sakuraba/Mimi"
+}

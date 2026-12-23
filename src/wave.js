@@ -1,0 +1,187 @@
+import { tr } from './i18n.js'
+import { videoFile } from '../desktop/media.cjs'
+import { $, fmt } from './ui.js'
+const scriptURL = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }))
+const pending = []
+let active = null
+function pump() {
+  if (active || !pending.length) return
+  const job = (active = pending.shift())
+  const done = () => {
+    job.worker?.terminate()
+    if (active === job) {
+      active = null
+      pump()
+    }
+  }
+  try {
+    job.worker = new Worker(scriptURL)
+    job.worker.onmessage = ({ data }) => {
+      job.notify(data)
+      if (data.error || data.done) done()
+    }
+    job.worker.onerror = (e) => {
+      job.notify({ error: e.message })
+      done()
+    }
+    job.worker.postMessage(job.input)
+  } catch (e) {
+    job.notify({ error: e.message })
+    done()
+  }
+}
+function analyze(input, notify) {
+  const job = { input, notify }
+  pending.push(job)
+  pump()
+  return () => {
+    if (active === job) {
+      job.worker.terminate()
+      active = null
+      pump()
+    }
+    const i = pending.indexOf(job)
+    if (i !== -1) pending.splice(i, 1)
+  }
+}
+export function setupWave(root, audio, info, noAudio, jump, mark) {
+  const canvas = $('canvas', root),
+    head = $('.head', root),
+    tip = $('.tip', root),
+    note = $('.waveNote', root)
+  let cancel,
+    renderKey = '',
+    revision = 0,
+    track = null
+  function clear() {
+    cancel?.()
+    cancel = undefined
+    track = null
+    revision++
+    note.textContent = ''
+    tip.hidden = true
+  }
+  function start(t) {
+    clear()
+    track = t
+    if (t.wave?.done) {
+      info(t.wave)
+      return
+    }
+    note.textContent = tr('波形を解析中')
+    cancel = analyze({ file: t.file, url: t.url, seconds: audio.duration }, (data) => {
+      if (t !== track) return
+      if (data.error === 'no-audio' && videoFile(t.name) && !audio.audioTracks) {
+        noAudio(t)
+        return
+      }
+      if (data.error) {
+        note.textContent = tr('波形なし ・ シーク可能')
+        console.warn('Waveform unavailable', data.error)
+      } else {
+        t.wave = data
+        info(data)
+        note.textContent = data.done ? '' : tr('波形') + ' ' + Math.floor(100 * data.fraction) + '%'
+      }
+      revision++
+    })
+  }
+  function draw() {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight,
+      d = audio.duration
+    if (!w || !h) return
+    const valid = Number.isFinite(d) && d > 0,
+      at = valid ? audio.currentTime / d : 0
+    const light = document.documentElement.dataset.mode === 'light'
+    const waveColor = getComputedStyle(root).getPropertyValue('--a').trim()
+    const key = [w, h, d, light, waveColor, revision, Math.floor(at * w)].join('/')
+    head.style.left = 19 + at * (w - 25) + 'px'
+    head.hidden = !valid
+    root.setAttribute('aria-valuemax', valid ? Math.ceil(d) : 0)
+    root.setAttribute('aria-valuenow', Math.floor(audio.currentTime || 0))
+    if (key === renderKey) return
+    renderKey = key
+    const ratio = Math.max(1, Math.min(2, window.devicePixelRatio))
+    canvas.width = Math.round(w * ratio)
+    canvas.height = Math.round(h * ratio)
+    const c = canvas.getContext('2d')
+    c.scale(ratio, ratio)
+    c.font = '10px Consolas, monospace'
+    const n = Math.max(3, Math.floor(w / (d >= 3600 ? 86 : 68)))
+    const left = 19,
+      right = w - 6,
+      span = right - left
+    for (let i = 0; i <= n; i++) {
+      const x = left + (span * i) / n
+      c.fillStyle = light ? '#dce1ec' : '#292a37'
+      c.fillRect(x, 5, 1, h - 24)
+      if (valid) {
+        c.fillStyle = light ? '#5a6172' : '#9393a8'
+        c.textAlign = i === 0 ? 'left' : i === n ? 'right' : 'center'
+        c.fillText(fmt((d * i) / n), i === 0 ? 6 : x, h - 5)
+      }
+    }
+    for (let k = 0; k < 2; k++) {
+      const y = (h - 20) * (0.25 + 0.5 * k) + 2
+      c.fillStyle = light ? '#adb3c0' : '#444554'
+      c.fillRect(left, y, span, 1)
+      c.fillStyle = light ? '#535b70' : '#b5b5c8'
+      c.textAlign = 'left'
+      c.fillText('LR'[k], 6, y + 3)
+
+      const r = track?.wave?.peaks[k]
+      if (!r) continue
+      for (let x = 0; x < span; x++) {
+        let m = 0
+        for (let j = Math.floor((x * r.length) / span); j < ((x + 1) * r.length) / span; j++)
+          m = Math.max(m, r[j] || 0)
+        const amp = Math.pow(m / track.wave.scale, 0.78) * (h - 20) * 0.23
+        c.fillStyle = waveColor
+        c.globalAlpha = x < at * span ? 1 : 0.58
+        c.fillRect(left + x, y - amp, 1, amp * 2)
+      }
+      c.globalAlpha = 1
+    }
+  }
+  const pos = (e) =>
+    Math.max(
+      0,
+      Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - 19) / (canvas.clientWidth - 25)),
+    )
+  const seek = (e) => {
+    if (Number.isFinite(audio.duration))
+      e.shiftKey || e.altKey ? mark(audio.duration * pos(e), e.shiftKey) : jump(audio.duration * pos(e))
+  }
+  root.onpointerdown = (e) => {
+    if (e.button === 0) {
+      root.setPointerCapture(e.pointerId)
+      seek(e)
+    }
+  }
+  root.onpointermove = (e) => {
+    if (!Number.isFinite(audio.duration)) return
+    tip.hidden = false
+    tip.textContent = fmt(pos(e) * audio.duration)
+    tip.style.left =
+      Math.max(34, Math.min(root.clientWidth - 34, e.clientX - root.getBoundingClientRect().left)) + 'px'
+    if (root.hasPointerCapture(e.pointerId) && !e.shiftKey && !e.altKey) seek(e)
+  }
+  root.onpointerleave = () => {
+    tip.hidden = true
+  }
+  root.onkeydown = (e) => {
+    if (!Number.isFinite(audio.duration)) return
+    const x = {
+      ArrowLeft: audio.currentTime - 5,
+      ArrowRight: audio.currentTime + 5,
+      Home: 0,
+      End: audio.duration,
+    }[e.key]
+    if (typeof x === 'number') {
+      e.preventDefault()
+      jump(x)
+    }
+  }
+  return { clear, start, draw }
+}

@@ -1,0 +1,10 @@
+dist/
+node_modules/
+__pycache__/
+*.log
+
+Data/
+.env*
+*.pem
+*.zip
+*.xpi

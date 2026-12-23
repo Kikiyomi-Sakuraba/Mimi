@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "name": "Mimi Companion",
+  "version": "0.6.1",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "companion@mimi.local",
+      "strict_min_version": "115.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "browser_action": {
+    "default_title": "Mimi Companion",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "64": "icon64.png",
+      "96": "icon96.png",
+      "128": "icon128.png"
+    }
+  },
+  "permissions": [
+    "https://www.youtube.com/*",
+    "https://www.nicovideo.jp/*",
+    "storage",
+    "https://i.ytimg.com/*",
+    "https://i9.ytimg.com/*",
+    "https://nicovideo.cdn.nimg.jp/*",
+    "https://tn.smilevideo.jp/*",
+    "https://img.cdn.nimg.jp/*",
+    "https://www.bilibili.com/*",
+    "https://i0.hdslb.com/*",
+    "https://i1.hdslb.com/*",
+    "https://i2.hdslb.com/*"
+  ],
+  "content_security_policy": "default-src 'self'; connect-src ws://127.0.0.1:* https://i.ytimg.com https://i9.ytimg.com https://nicovideo.cdn.nimg.jp https://tn.smilevideo.jp https://img.cdn.nimg.jp https://i0.hdslb.com https://i1.hdslb.com https://i2.hdslb.com; object-src 'none'",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "64": "icon64.png",
+    "96": "icon96.png",
+    "128": "icon128.png"
+  }
+}
