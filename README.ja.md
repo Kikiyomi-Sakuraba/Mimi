@@ -1,10 +1,10 @@
 # Mimi
 
-[English](README.md) · [公式サイト](https://kikiyomi-sakuraba.github.io/Mimi/) · [Windows版の配布](https://github.com/Kikiyomi-Sakuraba/Mimi/releases) · [操作ガイド](README.txt) · [ブラウザー連携](BROWSER.txt)
+[English](README.md) · [導入ガイドとFAQ](https://kikiyomi-sakuraba.github.io/Mimi/) · [Windows版の配布](https://github.com/Kikiyomi-Sakuraba/Mimi/releases) · [操作ガイド](README.txt) · [ブラウザー連携](BROWSER.txt)
 
 ASMRや音声作品を聴くためのWindows用プレーヤーです。声に雨音を重ねたり、片耳ずつ違う作品を流したりできます。最大3ペインでキュー、音量、パン、左右反転、モノラル、EQを個別に調整し、組み合わせをセットに保存できます。
 
-![デモ音源を2ペインで再生](docs/player-ja.png)
+![デモ音源を2ペインで再生](docs/player.png)
 
 **Mimi-1.0.0-Windows-x64.zip** を展開し、**Mimi.exe** を起動します。周囲のファイルも必要です。実行ファイルは未署名です。音声ファイルや動画ファイルをペインにドロップすると、音声を再生できます。更新時はDataフォルダーを引き継いでください。
 

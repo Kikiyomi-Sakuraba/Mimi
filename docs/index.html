@@ -1,9 +1,562 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mimi — ASMR Player for Windows</title>
-<style>body{margin:5vh auto;padding:0 5%;max-width:940px;background:#101116;color:#eeeef7;font:17px/1.8 system-ui}a{color:#bdaaff}h1{font-size:3rem;margin:0}small{color:#70dac7}img{width:100%;margin:2rem 0;border-radius:16px}nav{display:flex;gap:1.4em;flex-wrap:wrap}</style>
-<small>WINDOWS x64　 /　 MPL 2.0</small><h1>Mimi</h1>
-<p>お気に入りの声に、雨音や焚き火を重ねて。最大3つの音源を同時に再生できるASMRプレーヤーです。</p>
-<p lang="en">Mix up to three tracks with independent queues, volume and pan. Save your mix as a set.</p>
-<nav><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/latest">Windows x64 · 1.0.0</a><a href="https://github.com/Kikiyomi-Sakuraba/Mimi">GitHub</a><a href="privacy/">Mimi Companion · プライバシー / Privacy</a></nav>
-<p>Windows版ZIPを展開し、Mimi.exe を起動してください。実行ファイルは未署名です。<br>Extract the Windows ZIP and run Mimi.exe. The executable is unsigned.</p><nav><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/README.txt">操作ガイド</a><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/BROWSER.txt">Chrome・Firefox 連携</a><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/issues">不具合報告 / Issues</a></nav><img src="player.png" alt="Mimiの2ペイン表示。雨音と深海のゆらぎを個別に調整する画面">
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mimi — Windows 用 ASMR プレーヤー</title>
+    <meta
+      name="description"
+      content="Mimi は最大3つの音源を重ねて聴ける Windows 用の ASMR プレーヤーです。音量や左右のバランスを個別に調整し、お気に入りの組み合わせを保存できます。"
+    />
+    <meta name="theme-color" content="#101019" />
+    <link rel="icon" href="icon.png" />
+    <link rel="alternate" hreflang="ja" href="https://kikiyomi-sakuraba.github.io/Mimi/" />
+    <link rel="alternate" hreflang="en" href="https://kikiyomi-sakuraba.github.io/Mimi/en/" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="canonical" href="https://kikiyomi-sakuraba.github.io/Mimi/" />
+    <meta property="og:title" content="Mimi — Windows 用 ASMR プレーヤー" />
+    <meta
+      property="og:description"
+      content="好きな声に雨音を重ねたり、左右で違う音を聴いたり。ブラウザーで3つの音をミックスできます。"
+    />
+    <meta property="og:image" content="https://kikiyomi-sakuraba.github.io/Mimi/listening.webp" />
+    <meta property="og:url" content="https://kikiyomi-sakuraba.github.io/Mimi/" />
+    <link rel="preload" href="listening.webp" as="image" />
+    <script type="module" src="mixer.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">本文へ</a>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#top"
+          ><svg
+            width="37"
+            height="36"
+            viewBox="0 0 36 36"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="4"
+            aria-hidden="true"
+          >
+            <path d="M3 15v6M10 8v20M17 3v30M24 10v16M31 15v6" /></svg
+          >Mimi</a
+        >
+        <nav aria-label="メニュー">
+          <a href="#demo">試聴</a><a href="#features">特長</a><a href="#install">使い方</a
+          ><a href="#browser">ブラウザー連携</a><a href="#faq">よくある質問</a>
+        </nav>
+        <div class="tools">
+          <a href="https://github.com/Kikiyomi-Sakuraba/Mimi" class="gh" aria-label="GitHub"
+            ><svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M12 .7A11.5 11.5 0 0 0 8.4 23.1c.57.1.79-.25.79-.55l-.02-2.14c-3.2.69-3.88-1.35-3.88-1.35-.52-1.32-1.28-1.67-1.28-1.67-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.95.1-.74.4-1.25.73-1.54-2.56-.3-5.25-1.28-5.25-5.69 0-1.25.45-2.29 1.18-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11.02 11.02 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.73.8 1.18 1.84 1.18 3.09 0 4.43-2.7 5.39-5.27 5.68.42.35.78 1.05.78 2.13l-.02 3.15c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"
+              /></svg
+            ><span>GitHub</span></a
+          >
+          <a class="lang" href="en/" hreflang="en" lang="en"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9.5" />
+              <ellipse cx="12" cy="12" rx="4.4" ry="9.5" />
+              <path d="M3 12h18" /></svg
+            >English</a
+          >
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <div class="wrap hero">
+          <h1>いつもの声に、<br /><em>雨音を重ねて。</em></h1>
+          <p class="lead">
+            Mimi は最大3つの音源を同時に再生できる<br /><span>Windows 用の ASMR プレーヤーです。</span>
+          </p>
+          <div class="actions">
+            <a
+              class="download"
+              href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-1.0.0-Windows-x64.zip"
+              ><svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  stroke="none"
+                  fill="currentColor"
+                  d="M2 2h9.3v9.3H2zm10.7 0H22v9.3h-9.3zM2 12.7h9.3V22H2zm10.7 0H22V22h-9.3z"
+                /></svg
+              >Windows 版をダウンロード</a
+            >
+            <a class="listen-link" href="#demo"
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 14v-2a9 9 0 1 1 18 0v2M3 14v4a2 2 0 0 0 2 2h3v-8H5a2 2 0 0 0-2 2Zm18 0v4a2 2 0 0 1-2 2h-3v-8h3a2 2 0 0 1 2 2Z"
+                /></svg
+              >ブラウザーで試す</a
+            >
+          </div>
+          <p class="version">
+            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0">v1.0.0</a
+            ><span>Windows x64</span><span>無料・オープンソース</span>
+          </p>
+        </div>
+      </div>
+      <section class="wrap studio" id="demo" aria-labelledby="tryTitle">
+        <div class="studio-head">
+          <h2 id="tryTitle">
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 14v-2a9 9 0 1 1 18 0v2M3 14v4a2 2 0 0 0 2 2h3v-8H5a2 2 0 0 0-2 2Zm18 0v4a2 2 0 0 1-2 2h-3v-8h3a2 2 0 0 1 2 2Z"
+              /></svg
+            >音を重ねてみる
+          </h2>
+          <p>ヘッドホン推奨 · 小さな音量からお試しください</p>
+          <div class="transport" hidden>
+            <button id="all" type="button"></button>
+            <button id="reset" type="button">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 4v6h6M3.4 9.5a9 9 0 1 1 .4 6" /></svg
+              ><span>リセット</span>
+            </button>
+          </div>
+        </div>
+        <div id="mix" class="mix"></div>
+        <p id="notice" role="status">試聴には JavaScript と Web Audio に対応したブラウザーが必要です。</p>
+        <div class="scenes" hidden>
+          <span>聴き方の例</span>
+          <button type="button" data-scene="split">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 4v16M8 8l-4 4 4 4m8-8 4 4-4 4" /></svg
+            >左耳に雨、右耳に焚き火
+          </button>
+          <button type="button" data-scene="night">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2Z" /></svg
+            >夜の森と小川
+          </button>
+        </div>
+      </section>
+      <div class="body wrap">
+        <section class="showcase" id="features">
+          <div>
+            <h2>こんな聴き方ができます</h2>
+            <dl>
+              <div>
+                <dt>声はそのまま、雨音だけをループ</dt>
+                <dd>
+                  朗読の章が進んでも、背景には同じ雨音を。2つの再生欄（ペイン）のうち、雨音のほうだけリピートにすれば、朗読を遮らずに聴き続けられます。
+                </dd>
+              </div>
+              <div>
+                <dt>左耳と右耳で、別々の作品を</dt>
+                <dd>
+                  耳かきの音を左に、ささやき声を右に。音源ごとに左右の位置を決められます。収録時と逆の耳で聴きたいときは「左右反転」を。
+                </dd>
+              </div>
+              <div>
+                <dt>動画と手元の音源を、ひとつのキューに</dt>
+                <dd>
+                  Mimi Companion を使うと、音声ファイルの次に YouTube
+                  の動画を再生できます。別のペインで焚き火を流したまま、動画に切り替えることも。
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <figure>
+            <a class="shot" href="player.png"
+              ><img
+                src="player.png"
+                loading="lazy"
+                width="1360"
+                height="874"
+                alt="Windows 版 Mimi。独立したキューと音量を持つ2ペインの画面を拡大"
+            /></a>
+            <figcaption>Windows 版 Mimi · 2ペイン表示</figcaption>
+          </figure>
+        </section>
+        <section id="install">
+          <h2>Mimi を始める</h2>
+          <div class="split">
+            <ol class="steps">
+              <li>
+                <h3>Windows 版の ZIP を入手</h3>
+                <p>
+                  <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0"
+                    >GitHub Releases <span aria-hidden="true">↗</span></a
+                  >
+                  の「Assets」から
+                  <a
+                    href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-1.0.0-Windows-x64.zip"
+                    ><code>Mimi-1.0.0-Windows-x64.zip</code></a
+                  >
+                  を選びます。
+                </p>
+              </li>
+              <li>
+                <h3>フォルダーごと展開</h3>
+                <p>
+                  書き込みできる場所に展開します。持ち運びたい場合は、起動前にポータブル設定を確認してください。
+                </p>
+              </li>
+              <li>
+                <h3>Mimi.exe を起動</h3>
+                <p>
+                  音量を控えめにして「一括再生」を押すと、デモの雨音と深海の音が重なります。片方の音量を少し下げてみてください。
+                </p>
+              </li>
+            </ol>
+            <aside>
+              <h3>データの保存先</h3>
+              <p>通常は <code>%APPDATA%\Mimi\Data</code> に設定やキューを保存します。</p>
+              <p>
+                ポータブルで使うには、初回起動前に <code>Mimi.exe</code> の隣に空の
+                <code>portable.ini</code> を作成します。同じ場所の
+                <code>Data</code> に保存されます。拡張子が
+                <code>.ini.txt</code> になっていないか確認してください。
+              </p>
+              <small>実行ファイルは未署名です。ダウンロード元をご確認ください。</small>
+            </aside>
+          </div>
+        </section>
+        <section id="listen">
+          <h2>Windows 版の基本操作</h2>
+          <dl class="features">
+            <div>
+              <dt>音源を並べる</dt>
+              <dd>
+                音声や動画ファイルをペインにドロップ。ダブルクリックで再生・一時停止します。動画ファイルは音声だけを再生します。
+              </dd>
+            </div>
+            <div>
+              <dt>音を重ねる</dt>
+              <dd>
+                上部でペイン数を選びます。音量、左右のバランス、左右反転、モノラル、EQ
+                はペインごとに設定できます。
+              </dd>
+            </div>
+            <div>
+              <dt>再生範囲を決める</dt>
+              <dd>
+                行の鉛筆で開始・終了時刻とフェードを設定。時間表示をクリックすると経過と残りが切り替わります。
+              </dd>
+            </div>
+            <div>
+              <dt>組み合わせを保存</dt>
+              <dd>
+                上部の「セット」で、表示中のペインの曲順、再生位置、音量、左右の位置などを保存。次の夜も同じバランスで続きから聴けます。
+              </dd>
+            </div>
+            <div>
+              <dt>眠る前に</dt>
+              <dd>
+                月のボタンから停止までの時間を設定。タイマーと目覚ましのプリセットはダブルクリックか
+                <kbd>F2</kbd> で編集できます。
+              </dd>
+            </div>
+            <div>
+              <dt>目覚ましを使う</dt>
+              <dd>
+                時計のボタンから時刻か時間を指定。Mimi を起動したままにしてください。PC
+                がスリープ中なら復帰時に鳴ります。
+              </dd>
+            </div>
+          </dl>
+          <dl class="shortcuts">
+            <div>
+              <dt><kbd>Ctrl + O</kbd></dt>
+              <dd>ファイルを追加</dd>
+            </div>
+            <div>
+              <dt><kbd>Ctrl + ,</kbd></dt>
+              <dd>設定</dd>
+            </div>
+            <div>
+              <dt><kbd>Ctrl + M</kbd></dt>
+              <dd>ミニプレーヤー</dd>
+            </div>
+            <div>
+              <dt><kbd>F1</kbd></dt>
+              <dd>操作一覧</dd>
+            </div>
+          </dl>
+        </section>
+        <section id="browser">
+          <h2>ブラウザー連携</h2>
+          <p class="summary">
+            YouTube・ニコニコ動画・Bilibili のリンクを使うときは、同じ PC のブラウザーに Mimi Companion
+            を追加します。手元のファイルだけなら拡張機能は不要です。動画は各サイトのプレーヤーで再生され、Mimi
+            での波形表示や EQ は使えません。<a href="#autoplay">動画が自動再生されないとき</a>
+          </p>
+          <div class="split pair">
+            <ol class="steps">
+              <li>
+                <h3>Mimi Companion を追加</h3>
+                <p>
+                  使いたいブラウザーでストアを開き、拡張機能を追加します。Firefox 115 以降、Chrome 120
+                  以降に対応しています。
+                </p>
+                <p class="stores">
+                  <a href="https://addons.mozilla.org/firefox/addon/mimi-companion/"
+                    >Firefox 版を入手 <span aria-hidden="true">↗</span></a
+                  ><a
+                    href="https://chromewebstore.google.com/detail/mimi-companion/mmhfmoblkiahndlcaedelicofjcpdlbn"
+                    >Chrome 版の掲載を確認 <span aria-hidden="true">↗</span></a
+                  >
+                </p>
+                <details>
+                  <summary>Chrome ウェブストアに表示されないとき</summary>
+                  <p>
+                    <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0"
+                      >GitHub Releases <span aria-hidden="true">↗</span></a
+                    >
+                    から別配布の
+                    <a
+                      href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-Companion-0.6.1-Chrome.zip"
+                      ><code>Mimi-Companion-0.6.1-Chrome.zip</code></a
+                    >
+                    を入手し、展開します。
+                  </p>
+                  <ol>
+                    <li><code>chrome</code> フォルダーを常設する場所に移します。</li>
+                    <li>
+                      Chrome で
+                      <code>chrome://extensions</code> を開き、デベロッパーモードをオンにします。
+                    </li>
+                    <li>
+                      「パッケージ化されていない拡張機能を読み込む」で
+                      <code>chrome</code> フォルダーを選びます。
+                    </li>
+                  </ol>
+                  <p>読み込み後もフォルダーを残し、ストア版との二重インストールは避けてください。</p>
+                </details>
+              </li>
+              <li>
+                <h3>接続コードを発行</h3>
+                <p>
+                  Mimi
+                  の「設定」→「ブラウザー」で「接続コードを発行」を押してコピー。コードは他人に渡さないでください。
+                </p>
+              </li>
+              <li>
+                <h3>3分以内に接続</h3>
+                <p>
+                  ブラウザーの拡張機能メニューから Mimi Companion
+                  を開き、コードを貼って「接続」を押します。Mimi に「接続済み」と出れば完了です。
+                </p>
+              </li>
+              <li>
+                <h3>動画のリンクを追加</h3>
+                <p>
+                  動画の URL をペインにドロップするか、ペインを選んで
+                  <kbd>Ctrl + V</kbd>。行をダブルクリックするとブラウザーで動画が開きます。
+                </p>
+              </li>
+            </ol>
+            <figure>
+              <a class="shot" href="browser-ja.png"
+                ><img
+                  src="browser-ja.png"
+                  width="550"
+                  height="578"
+                  alt="「設定」の「ブラウザー」で接続コードを発行。画像を拡大"
+                  loading="lazy"
+              /></a>
+            </figure>
+          </div>
+        </section>
+        <section id="autoplay">
+          <h2>動画が自動再生されないとき</h2>
+          <div class="flow">
+            <p>Mimi で「ブラウザーを表示」を押す</p>
+            <div>
+              <h3>動画ページで再生ボタンを押す</h3>
+              <p>
+                ログインや視聴確認が必要なら、サイトの案内に従います。次回も止まるときは、ブラウザーの設定を確認してください。
+              </p>
+            </div>
+          </div>
+          <div class="branches">
+            <div>
+              <h3>Firefox</h3>
+              <p>
+                アドレスバー左の自動再生アイコンで、そのサイトだけ「音声と動画を許可」を選びます。再読み込みし、Mimi
+                で再生してください。
+              </p>
+              <small
+                >アイコンがないときは
+                <kbd>Ctrl + I</kbd> →「サイト別設定」→「自動再生」を確認します。</small
+              >
+            </div>
+            <div>
+              <h3>Chrome</h3>
+              <p>
+                音が出なければタブのミュートを解除し、サイトの設定で「音声」を確認します。音声を許可しても、自動再生にはページ上のクリックが必要なことがあります。
+              </p>
+              <small>Mimi はブラウザーの自動再生制限を変更しません。</small>
+            </div>
+          </div>
+        </section>
+        <section id="faq">
+          <h2>よくある質問</h2>
+          <details>
+            <summary>試聴画面では何ができますか？</summary>
+            <p>
+              音源名を押すと、Mimi
+              に付属する8種類の音から選べます。波形で再生位置、スピーカーの横で音量、L と R
+              の間で音の位置を調整します。各音は繰り返し再生されます。「聴き方の例」を選んでから「一括再生」を押すと、左右の違いを手軽に試せます。
+            </p>
+            <p>
+              試聴の音はブラウザー内で作られます。ご自身のファイルや動画リンクを使うには Windows
+              版をご利用ください。
+            </p>
+          </details>
+          <details>
+            <summary>キューの項目を別のペインに移すには？</summary>
+            <p>
+              曲名を隣のペインへドラッグします。<kbd>Ctrl</kbd>
+              を押しながらドロップするとコピー。複数選ぶには行番号をドラッグするか、<kbd>Shift</kbd>
+              を押しながら最後の行をクリックします。右クリックでも移動やコピーができます。
+            </p>
+          </details>
+          <details>
+            <summary>音源のフォルダーを移動したら？</summary>
+            <p>
+              外付けドライブは接続してから「設定」→「データ」→「参照切れを確認」へ。「移動前のフォルダー」を選び、「移転先を選択」で新しい場所を指定します。候補を確認して「選択した参照先を修正」を押します。保存済みのリストやセットも直すときは、対象に含めてください。
+            </p>
+          </details>
+          <details>
+            <summary>ブラウザーを変更するには？</summary>
+            <p>
+              同時に接続できるブラウザーは1つです。「設定」→「ブラウザー」で「ペアリング解除」を押し、新しいコードで接続します。同じブラウザーなら次回から自動的に再接続します。
+            </p>
+          </details>
+          <details>
+            <summary>どの動画 URL を追加できる？</summary>
+            <p>
+              YouTube の視聴ページと youtu.be、ニコニコ動画の watch と nico.ms、Bilibili の BV
+              形式（/ja/video/ を含む）に対応します。再生リストの URL
+              は展開されません。複数の動画リンクをまとめて貼り付けてください。
+            </p>
+          </details>
+          <details>
+            <summary>ブラウザーの音量はどう決まる？</summary>
+            <p>
+              Mimi の全体音量とペインの音量を掛け合わせます。全体が 80%、ペインが 65% なら動画には 52%
+              を指定します。Windows
+              の出力音量は変わりません。動画の出力先はブラウザー側で確認してください。
+            </p>
+          </details>
+          <details>
+            <summary>アップデートの前に必要なことは？</summary>
+            <p>
+              「設定」→「データ」で保存先を確認し、Mimi を終了してから
+              <code>Data</code>
+              をバックアップします。新版は別のフォルダーに展開してください。ポータブル版では、新しいフォルダーに
+              <code>portable.ini</code> と <code>Data</code> をコピーしてから起動します。
+            </p>
+          </details>
+        </section>
+        <section id="support">
+          <h2>サポート</h2>
+          <p>
+            不具合の報告には Mimi
+            のバージョンと再現手順を添えてください。投稿は公開されます。接続コードや個人情報は含めないでください。
+          </p>
+          <div class="links">
+            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/issues"
+              >不具合報告・要望 <span aria-hidden="true">↗</span></a
+            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/README.txt"
+              >操作ガイド <span aria-hidden="true">↗</span></a
+            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/BROWSER.txt"
+              >ブラウザー連携ガイド <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>© 2026 Kikiyomi-Sakuraba</span><a href="https://github.com/Kikiyomi-Sakuraba/Mimi">GitHub</a
+        ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/LICENSE">MPL 2.0</a
+        ><a href="privacy/">プライバシー</a><a href="#top">先頭へ ↑</a>
+      </div>
+    </footer>
+  </body>
 </html>

@@ -1,12 +1,563 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Getting started with Mimi</title>
-<meta http-equiv="refresh" content="0; url=https://github.com/Kikiyomi-Sakuraba/Mimi#start-listening">
-</head>
-<body>
-<p><a href="https://github.com/Kikiyomi-Sakuraba/Mimi#start-listening">Read the Mimi quick start guide on GitHub</a></p>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mimi — ASMR player for Windows</title>
+    <meta
+      name="description"
+      content="Mimi is an ASMR player for Windows. Mix up to three tracks, adjust their volume and stereo balance independently, and save your favorite combinations."
+    />
+    <meta name="theme-color" content="#101019" />
+    <link rel="icon" href="../icon.png" />
+    <link rel="alternate" hreflang="ja" href="https://kikiyomi-sakuraba.github.io/Mimi/" />
+    <link rel="alternate" hreflang="en" href="https://kikiyomi-sakuraba.github.io/Mimi/en/" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="canonical" href="https://kikiyomi-sakuraba.github.io/Mimi/en/" />
+    <meta property="og:title" content="Mimi — ASMR player for Windows" />
+    <meta
+      property="og:description"
+      content="Layer a voice track with rainfall or play a different sound in each ear. Try mixing three tracks in your browser."
+    />
+    <meta property="og:image" content="https://kikiyomi-sakuraba.github.io/Mimi/listening.webp" />
+    <meta property="og:url" content="https://kikiyomi-sakuraba.github.io/Mimi/en/" />
+    <link rel="preload" href="../listening.webp" as="image" />
+    <script type="module" src="../mixer.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#top"
+          ><svg
+            width="37"
+            height="36"
+            viewBox="0 0 36 36"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="4"
+            aria-hidden="true"
+          >
+            <path d="M3 15v6M10 8v20M17 3v30M24 10v16M31 15v6" /></svg
+          >Mimi</a
+        >
+        <nav aria-label="Main">
+          <a href="#demo">Try it</a><a href="#features">Features</a><a href="#install">Get started</a
+          ><a href="#browser">Browser setup</a><a href="#faq">FAQ</a>
+        </nav>
+        <div class="tools">
+          <a href="https://github.com/Kikiyomi-Sakuraba/Mimi" class="gh" aria-label="GitHub"
+            ><svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M12 .7A11.5 11.5 0 0 0 8.4 23.1c.57.1.79-.25.79-.55l-.02-2.14c-3.2.69-3.88-1.35-3.88-1.35-.52-1.32-1.28-1.67-1.28-1.67-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.95.1-.74.4-1.25.73-1.54-2.56-.3-5.25-1.28-5.25-5.69 0-1.25.45-2.29 1.18-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11.02 11.02 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.73.8 1.18 1.84 1.18 3.09 0 4.43-2.7 5.39-5.27 5.68.42.35.78 1.05.78 2.13l-.02 3.15c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"
+              /></svg
+            ><span>GitHub</span></a
+          >
+          <a class="lang" href="../" hreflang="ja" lang="ja"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9.5" />
+              <ellipse cx="12" cy="12" rx="4.4" ry="9.5" />
+              <path d="M3 12h18" /></svg
+            >日本語</a
+          >
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <div class="intro">
+        <div class="wrap hero">
+          <h1>Your favorite voice.<br /><em>A little rain.</em></h1>
+          <p class="lead">
+            Mimi is an ASMR player for Windows. Mix up to three tracks with independent volume and stereo
+            controls.
+          </p>
+          <div class="actions">
+            <a
+              class="download"
+              href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-1.0.0-Windows-x64.zip"
+              ><svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  stroke="none"
+                  fill="currentColor"
+                  d="M2 2h9.3v9.3H2zm10.7 0H22v9.3h-9.3zM2 12.7h9.3V22H2zm10.7 0H22V22h-9.3z"
+                /></svg
+              >Download for Windows</a
+            >
+            <a class="listen-link" href="#demo"
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 14v-2a9 9 0 1 1 18 0v2M3 14v4a2 2 0 0 0 2 2h3v-8H5a2 2 0 0 0-2 2Zm18 0v4a2 2 0 0 1-2 2h-3v-8h3a2 2 0 0 1 2 2Z"
+                /></svg
+              >Try in your browser</a
+            >
+          </div>
+          <p class="version">
+            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0">v1.0.0</a
+            ><span>Windows x64</span><span>Free & open source</span>
+          </p>
+        </div>
+      </div>
+      <section class="wrap studio" id="demo" aria-labelledby="tryTitle">
+        <div class="studio-head">
+          <h2 id="tryTitle">
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 14v-2a9 9 0 1 1 18 0v2M3 14v4a2 2 0 0 0 2 2h3v-8H5a2 2 0 0 0-2 2Zm18 0v4a2 2 0 0 1-2 2h-3v-8h3a2 2 0 0 1 2 2Z"
+              /></svg
+            >Try a mix
+          </h2>
+          <p>Headphones recommended. Start at low volume.</p>
+          <div class="transport" hidden>
+            <button id="all" type="button"></button>
+            <button id="reset" type="button">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 4v6h6M3.4 9.5a9 9 0 1 1 .4 6" /></svg
+              ><span>Reset</span>
+            </button>
+          </div>
+        </div>
+        <div id="mix" class="mix"></div>
+        <p id="notice" role="status">The demo requires JavaScript and Web Audio.</p>
+        <div class="scenes" hidden>
+          <span>Try a preset</span>
+          <button type="button" data-scene="split">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 4v16M8 8l-4 4 4 4m8-8 4 4-4 4" /></svg
+            >Rain on the left, fire on the right
+          </button>
+          <button type="button" data-scene="night">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2Z" /></svg
+            >A forest stream at night
+          </button>
+        </div>
+      </section>
+      <div class="body wrap">
+        <section class="showcase" id="features">
+          <div>
+            <h2>What can you mix?</h2>
+            <dl>
+              <div>
+                <dt>Loop just the rain</dt>
+                <dd>
+                  Play a queue of stories in one pane and repeat a single rain track in another. When the
+                  narrator whispers, turn down just the rain.
+                </dd>
+              </div>
+              <div>
+                <dt>A different sound in each ear</dt>
+                <dd>
+                  Pan soft brushing to the left and a whisper to the right. Want to hear a binaural
+                  recording from the other side? Swap the channels for just that track’s pane.
+                </dd>
+              </div>
+              <div>
+                <dt>Queue a video after a local recording</dt>
+                <dd>
+                  With Mimi Companion, a YouTube video can follow a local file in the same queue. Keep the
+                  campfire playing in a second pane through both.
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <figure>
+            <a class="shot" href="../player-en.png"
+              ><img
+                src="../player-en.png"
+                loading="lazy"
+                width="1360"
+                height="874"
+                alt="Enlarge the Windows app, showing two panes with independent queues and volumes"
+            /></a>
+            <figcaption>Mimi for Windows · Two panes</figcaption>
+          </figure>
+        </section>
+        <section id="install">
+          <h2>Start listening</h2>
+          <div class="split">
+            <ol class="steps">
+              <li>
+                <h3>Get the Windows ZIP</h3>
+                <p>
+                  <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0"
+                    >GitHub Releases <span aria-hidden="true">↗</span></a
+                  >
+                  → Assets →
+                  <a
+                    href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-1.0.0-Windows-x64.zip"
+                    ><code>Mimi-1.0.0-Windows-x64.zip</code></a
+                  >
+                </p>
+              </li>
+              <li>
+                <h3>Extract the entire archive</h3>
+                <p>
+                  Extract all files to a writable folder. For portable use, follow the storage
+                  instructions before your first launch.
+                </p>
+              </li>
+              <li>
+                <h3>Run Mimi.exe</h3>
+                <p>
+                  Start at low volume and click <b>Play all</b> to hear the rain and ocean demos together.
+                  Try lowering the volume of one pane.
+                </p>
+              </li>
+            </ol>
+            <aside>
+              <h3>Where your data lives</h3>
+              <p>By default, Mimi saves your settings and queues in <code>%APPDATA%\Mimi\Data</code>.</p>
+              <p>
+                For portable use, create an empty <code>portable.ini</code> file beside
+                <code>Mimi.exe</code> before launching. Mimi will use the adjacent
+                <code>Data</code> folder.
+              </p>
+              <small>The executable is unsigned. Check the download source before opening it.</small>
+            </aside>
+          </div>
+        </section>
+        <section id="listen">
+          <h2>Build your mix</h2>
+          <dl class="features">
+            <div>
+              <dt>Build a queue</dt>
+              <dd>
+                Drop audio or video files into a pane. Double-click a row to play or pause. Local videos
+                play as audio only.
+              </dd>
+            </div>
+            <div>
+              <dt>Mix your tracks</dt>
+              <dd>
+                Choose one, two or three panes at the top. Adjust volume, pan, stereo swap, mono and EQ in
+                each pane.
+              </dd>
+            </div>
+            <div>
+              <dt>Choose a range</dt>
+              <dd>
+                Click the pencil to set start and end times and fades. Click the time display to switch
+                between elapsed and remaining time.
+              </dd>
+            </div>
+            <div>
+              <dt>Save a mix</dt>
+              <dd>
+                Use <b>Sets</b> to save your queues, playback positions, volume and pan together. Pick up
+                where you left off with the same mix tomorrow.
+              </dd>
+            </div>
+            <div>
+              <dt>Set a sleep timer</dt>
+              <dd>
+                Click the moon to schedule a pause. Double-click a sleep timer or alarm preset, or press
+                <kbd>F2</kbd> to edit it.
+              </dd>
+            </div>
+            <div>
+              <dt>Wake up to an alarm</dt>
+              <dd>
+                Click the clock to set a time or a countdown. Keep Mimi open. If your PC is asleep at the
+                scheduled time, the alarm sounds on wake.
+              </dd>
+            </div>
+          </dl>
+          <dl class="shortcuts">
+            <div>
+              <dt><kbd>Ctrl + O</kbd></dt>
+              <dd>Add files</dd>
+            </div>
+            <div>
+              <dt><kbd>Ctrl + ,</kbd></dt>
+              <dd>Settings</dd>
+            </div>
+            <div>
+              <dt><kbd>Ctrl + M</kbd></dt>
+              <dd>Mini player</dd>
+            </div>
+            <div>
+              <dt><kbd>F1</kbd></dt>
+              <dd>All controls</dd>
+            </div>
+          </dl>
+        </section>
+        <section id="browser">
+          <h2>Browser setup</h2>
+          <p class="summary">
+            To play YouTube, Niconico or Bilibili links, add Mimi Companion to a browser on the same PC.
+            Local files work without the extension. Videos play in the browser, so Mimi’s waveform and EQ
+            are unavailable for those tracks. <a href="#autoplay">Autoplay help</a>
+          </p>
+          <div class="split pair">
+            <ol class="steps">
+              <li>
+                <h3>Install Mimi Companion</h3>
+                <p>
+                  Open the store in Firefox 115+ or Chrome 120+ and add the extension to the browser you
+                  want to use.
+                </p>
+                <p class="stores">
+                  <a href="https://addons.mozilla.org/firefox/addon/mimi-companion/"
+                    >Get for Firefox <span aria-hidden="true">↗</span></a
+                  ><a
+                    href="https://chromewebstore.google.com/detail/mimi-companion/mmhfmoblkiahndlcaedelicofjcpdlbn"
+                    >Check Chrome listing <span aria-hidden="true">↗</span></a
+                  >
+                </p>
+                <details>
+                  <summary>If the Chrome listing is unavailable</summary>
+                  <p>
+                    <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0"
+                      >GitHub Releases <span aria-hidden="true">↗</span></a
+                    >
+                    →
+                    <a
+                      href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-Companion-0.6.1-Chrome.zip"
+                      ><code>Mimi-Companion-0.6.1-Chrome.zip</code></a
+                    >
+                  </p>
+                  <ol>
+                    <li>Extract the ZIP and put its <code>chrome</code> folder somewhere permanent.</li>
+                    <li>Open <code>chrome://extensions</code> in Chrome and enable Developer mode.</li>
+                    <li>Click <b>Load unpacked</b> and select the <code>chrome</code> folder.</li>
+                  </ol>
+                  <p>Keep the folder in place. Install only one copy of the extension.</p>
+                </details>
+              </li>
+              <li>
+                <h3>Get a pairing code</h3>
+                <p>
+                  In Mimi, go to <b>Settings → Browser → Get pairing code</b>. Copy the code and keep it
+                  private.
+                </p>
+              </li>
+              <li>
+                <h3>Connect within three minutes</h3>
+                <p>
+                  Open Mimi Companion in the extensions menu, paste the code and click <b>Connect</b>.
+                  Look for <b>Connected</b> in Mimi.
+                </p>
+              </li>
+              <li>
+                <h3>Add a video link</h3>
+                <p>
+                  Drop a video URL into a pane or select the pane and press <kbd>Ctrl + V</kbd>.
+                  Double-click the row to open the video in your browser.
+                </p>
+              </li>
+            </ol>
+            <figure>
+              <a class="shot" href="../browser-en.png"
+                ><img
+                  src="../browser-en.png"
+                  width="550"
+                  height="578"
+                  alt="Browser settings with the Get pairing code button. Open full-size screenshot"
+                  loading="lazy"
+              /></a>
+            </figure>
+          </div>
+        </section>
+        <section id="autoplay">
+          <h2>When a video won’t start</h2>
+          <div class="flow">
+            <p>Select Show browser in Mimi</p>
+            <div>
+              <h3>Press Play on the video page</h3>
+              <p>
+                Complete any sign-in or viewing checks on the site. If this keeps happening, check your
+                browser settings below.
+              </p>
+            </div>
+          </div>
+          <div class="branches">
+            <div>
+              <h3>Firefox</h3>
+              <p>
+                Click the autoplay icon to the left of the address. Choose
+                <b>Allow Audio and Video</b> for that site, reload, then press Play in Mimi.
+              </p>
+              <small>No icon? Open <kbd>Ctrl + I</kbd> → Permissions → Autoplay.</small>
+            </div>
+            <div>
+              <h3>Chrome</h3>
+              <p>
+                Unmute the tab and check <b>Sound</b> in the site settings. Even with sound allowed,
+                Chrome may still require a click on the video page.
+              </p>
+              <small>Mimi leaves your browser’s autoplay permissions unchanged.</small>
+            </div>
+          </div>
+        </section>
+        <section id="faq">
+          <h2>Frequently asked questions</h2>
+          <details>
+            <summary>What can I do in the demo?</summary>
+            <p>
+              Click a track name to choose from eight sounds included in Mimi. Seek on the waveform,
+              adjust the volume next to the speaker or move the sound between L and R. Each track loops.
+              To hear a preset, choose one and press Play all.
+            </p>
+            <p>
+              The demo generates audio in your browser. Use the Windows app for your own files and video
+              links.
+            </p>
+          </details>
+          <details>
+            <summary>How do I move tracks between panes?</summary>
+            <p>
+              Drag a title to another pane. Hold <kbd>Ctrl</kbd> while dropping to copy. To select a
+              range, drag the row numbers or hold <kbd>Shift</kbd> and click the last row. You can also
+              right-click a selection to move or copy it.
+            </p>
+          </details>
+          <details>
+            <summary>What if I moved a folder of recordings?</summary>
+            <p>
+              Reconnect any external drive. Go to <b>Settings → Data → Check for missing files</b>. Select
+              the <b>Original folder</b>, then <b>Choose new folder</b>. Review the matches and click
+              <b>Relink selected files</b>. Include saved playlists and sets if you want to repair those
+              too.
+            </p>
+          </details>
+          <details>
+            <summary>Can I switch browsers?</summary>
+            <p>
+              Mimi pairs with one browser at a time. Choose <b>Settings → Browser → Unpair</b> and use a
+              new code to pair another browser. Mimi reconnects automatically to the paired browser.
+            </p>
+          </details>
+          <details>
+            <summary>Which video links work?</summary>
+            <p>
+              Use YouTube watch links or youtu.be, Niconico watch links or nico.ms, and Bilibili BV links
+              including /ja/video/. To import several videos, paste their individual links together. Mimi
+              does not expand playlist URLs.
+            </p>
+          </details>
+          <details>
+            <summary>How loud will browser playback be?</summary>
+            <p>
+              Mimi multiplies master volume by pane volume. At 80% master and 65% pane volume, Mimi
+              requests 52% from the video player. Windows volume stays unchanged. Browser audio uses the
+              browser’s output device.
+            </p>
+          </details>
+          <details>
+            <summary>How do I update safely?</summary>
+            <p>
+              Check the storage path under <b>Settings → Data</b>. Quit Mimi and back up the
+              <code>Data</code> folder. Extract the new release to a separate folder. For portable use,
+              copy <code>portable.ini</code> and <code>Data</code> into the new folder before launch.
+            </p>
+          </details>
+        </section>
+        <section id="support">
+          <h2>Support</h2>
+          <p>
+            Include your Mimi version and steps to reproduce the issue. Reports are public. Leave out
+            pairing codes and personal data.
+          </p>
+          <div class="links">
+            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/issues"
+              >Report an issue <span aria-hidden="true">↗</span></a
+            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/README.md"
+              >User guide <span aria-hidden="true">↗</span></a
+            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/BROWSER.txt"
+              >Browser guide (日本語) <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>© 2026 Kikiyomi-Sakuraba</span><a href="https://github.com/Kikiyomi-Sakuraba/Mimi">GitHub</a
+        ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/LICENSE">MPL 2.0</a
+        ><a href="../privacy/#en">Privacy</a><a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
 </html>
