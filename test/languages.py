@@ -28,8 +28,24 @@ with sync_playwright() as pw:
         p.locator('nav button').first.click()
         p.set_viewport_size({'width':420,'height':620})
         check('compact')
+        p.click('#help')
+        for tab in range(4):
+            p.click('#helpTab'+str(tab))
+            check('help '+str(tab))
+        p.keyboard.press('Escape')
+        p.click('#alarm')
+        for mode in ['time','delay']:
+            p.click('[data-mode='+mode+']')
+            check('alarm '+mode)
+            p.locator('.alarmChoices button').first.dblclick()
+            p.wait_for_selector('#alarmRange')
+            check('edit '+mode)
+            p.keyboard.press('Escape')
+        p.keyboard.press('Escape')
         p.click('#settings')
-        for tab in ['basic','look','wall','audio','data']:
+        # Browser integration is desktop-only and is covered by test/setup.cjs.
+        assert p.locator('[data-tab=audio]').count() == 0
+        for tab in ['basic','look','wall','data']:
             p.click('[data-tab='+tab+']')
             check(tab)
         p.click('[data-tab=basic]')

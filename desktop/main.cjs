@@ -1,10 +1,11 @@
-const { tr } = require('./i18n.cjs')
+const { tr, setLanguage } = require('./i18n.cjs')
+const { portableRoot } = require('./portable.cjs')
 const { app, dialog, ipcMain, protocol, session, shell } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs/promises')
 const { Profile } = require('./profile.cjs')
 const { createWindows } = require('./windows.cjs')
-const { mediaResponse } = require('./files.cjs')
+const { mediaResponse, mediaID } = require('./files.cjs')
 const home = 'mimi://local/index.html'
 const CSP =
   "default-src 'none'; script-src 'self'; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
@@ -23,12 +24,16 @@ protocol.registerSchemesAsPrivileged([
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   let windows
+  const external = require("./external.cjs")
+  const receive = external.inbox(app)
   app.on('second-instance', () => windows?.reveal())
   app.on('window-all-closed', () => app.quit())
   app
     .whenReady()
     .then(async () => {
-      const profile = new Profile(app.getPath('userData'))
+      // Startup errors must be readable before any settings can be loaded.
+      setLanguage('system', app.getLocale())
+      const profile = new Profile(app.getPath('userData'), await portableRoot(app))
       await profile.init()
       const lib = profile.library
       const assets = new Map()
@@ -72,7 +77,7 @@ else {
       try {
         choice = JSON.parse(await fs.readFile(profile.options, 'utf8')).prefs?.language
       } catch {}
-      profile.language = require('./i18n.cjs').setLanguage(choice, app.getLocale())
+      profile.language = setLanguage(choice, app.getLocale())
       windows = createWindows(profile)
       const wc = windows.wc
       const remote = require('./companion.cjs').companion(
@@ -89,6 +94,33 @@ else {
       wc.on('render-process-gone', stopLink)
       wc.on('did-start-loading', stopLink)
       const handlers = {
+        alarmState: windows.alarmState,
+        repair: require('./repair.cjs').createRepair(profile, async () => {
+          const choice = await dialog.showOpenDialog(windows.owner(), { properties: ['openDirectory'] })
+          return choice.canceled ? null : choice.filePaths[0] || null
+        }),
+        queueSource: async (action, value) => {
+          if (typeof value !== 'string') throw Error('Invalid queue item')
+          let source
+          if (action === 'openVideo' || action === 'copyURL') {
+            source = require('./entry.cjs').page(value)?.web
+            if (!source) throw Error('Unknown video')
+            if (action === 'openVideo') return shell.openExternal(source)
+          } else if (action === 'reveal' || action === 'copyPath') {
+            source = lib.paths.get(value)
+            if (!source) throw Error('Unknown track')
+            if (action === 'reveal') {
+              if (!(await fs.stat(source)).isFile()) throw Error('File not found')
+              return shell.showItemInFolder(source)
+            }
+          } else throw Error('Invalid queue action')
+          require('electron').clipboard.writeText(source)
+        },
+        windowsIntegration: external.windows,
+        filesReady: () => receive(async paths => {
+          const items = await lib.import(paths).catch(() => [])
+          if (!wc.isDestroyed()) wc.send("mimi-external", items, paths.length - items.length)
+        }),
         ...require("./releases.cjs").releaseHandlers(profile.dir),
         pair: remote.pair,
         unpair: remote.forget,
@@ -126,15 +158,28 @@ else {
         },
         picture: () => profile.picture(),
         setPicture: (bytes) => profile.setPicture(bytes),
+        storage: () => ({ dir: profile.dir, portable: profile.portable }),
         openData: () => shell.openPath(profile.dir),
         theme: windows.theme,
         start: async (legacy) => {
           remote.resume()
           const data = await profile.start(legacy)
+          // Keep the local path in settings, and give the player only a registered media id.
+          const source = data.prefs.alarmPath
+          delete data.prefs.alarmPath
+          if (typeof source === 'string' && path.isAbsolute(source) && require('./media.cjs').mime(source)) {
+            const id = mediaID(source)
+            lib.paths.set(id, source)
+            data.prefs.alarmTrack = { id, name: path.basename(source) }
+          }
           windows.setPreferences(data.prefs)
           return data
         },
         persist: async (data) => {
+          const alarmPath = lib.paths.get(data.prefs.alarmTrack?.id)
+          delete data.prefs.alarmTrack
+          if (alarmPath) data.prefs.alarmPath = alarmPath
+          else delete data.prefs.alarmPath
           await profile.persist(data)
           windows.setPreferences(data.prefs)
         },
@@ -144,6 +189,7 @@ else {
         open: (id) => lib.open(id),
         save: (item) => lib.change(item),
         remove: (id) => lib.change({ id }, true),
+        sleepDeadline: windows.sleepDeadline,
         mini: windows.mini,
         layout: windows.layout,
         widthState: windows.widthState,

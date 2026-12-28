@@ -73,6 +73,8 @@ app.on('web-contents-created', (_, wc) => {
       await click('#settings')
       await change('#miniWidth', 500)
       await click('[data-tab=look]')
+      // Use dark mode so color contrast correction for light themes does not alter the swatch.
+      await click('[data-theme=dark]')
       await change('.colorRow input[type=color]', '#82caff')
       await change('[data-i="2"] input[type=color]', '#ff92b4')
       await shot('look')

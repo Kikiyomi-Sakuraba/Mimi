@@ -832,3 +832,29 @@ body.wall.wallMini :is(.mini, .miniBar) {
 .releaseText {white-space:pre-wrap;overflow-wrap:anywhere;max-height:10em;overflow:auto}
 .hasUpdate::after {content:'•';color:#52cbb0}
 .aboutLink {font-size:12px;white-space:nowrap}
+
+/* Keep both file-opening controls aligned, stacking in narrow dialogs. */
+.prefRow:has(> :is(#openTarget, #openMode)) {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  gap: 8px 14px;
+}
+.prefRow :is(#openTarget, #openMode) {
+  min-width: 0;
+}
+.prefContent [data-page='basic'] {
+  container-type: inline-size;
+}
+@container (max-width: 420px) {
+  .prefRow:has(> :is(#openTarget, #openMode)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rows {user-select:none}
+.rows .idx {cursor:ns-resize;align-self:stretch;display:grid;place-items:center;flex-shrink:0}
+.rows img,.rows svg {-webkit-user-drag:none}
+.rows .row.chosen {outline:1px solid var(--a);outline-offset:-2px;background:color-mix(in srgb,var(--a) 19%,transparent)}
+.rows .row.sel {border-inline-start:3px solid var(--a);padding-inline-start:6px}
+.queueBefore {box-shadow:inset 0 3px var(--a)}
+.queueAfter {box-shadow:inset 0 -3px var(--a)}

@@ -85,11 +85,17 @@ async function mediaResponse(req, file) {
 // Only paths supplied by the native picker/drop bridge or an existing local list are registered.
 // The renderer deals exclusively with opaque ids after import.
 const { entry } = require('./entry.cjs')
+const mediaID = (file) => createHash('sha256').update(path.normalize(file)).digest('hex')
+function stamp(t) {
+  if (Number.isSafeInteger(t?.size) && t.size > 0 && Number.isFinite(t.mtime))
+    return { size: t.size, mtime: t.mtime }
+}
 class Library {
   constructor(dir) {
     this.file = path.join(dir, 'playlists.v1.json')
     this.folders = {}
     this.paths = new Map()
+    this.metadata = new Map()
     this.artDirs = new Map()
     this.pending = Promise.resolve()
   }
@@ -104,19 +110,29 @@ class Library {
       else this.lists = null
     }
   }
-  async register(name, restore = false) {
+  async register(name, restore = false, recorded) {
     if (typeof name !== 'string' || !path.isAbsolute(name) || !mime(name)) return
     const file = path.normalize(name)
-    const id = createHash('sha256').update(file).digest('hex')
+    const id = mediaID(file)
     let meta
     try {
       const s = await fs.stat(file)
       if (!s.isFile() || !s.size) throw Error('invalid')
       meta = { size: s.size, mtime: s.mtimeMs }
+      // An unplugged drive letter may have been assigned to an unrelated drive.
+      // Only guard previously missing tracks, not ordinary edits to a healthy file.
+      if (
+        restore &&
+        recorded?.offline &&
+        stamp(recorded) &&
+        (meta.size !== recorded.size || meta.mtime !== recorded.mtime)
+      )
+        meta = { missing: true, ...stamp(recorded) }
     } catch {
       if (!restore) return
-      meta = { missing: true }
+      meta = { missing: true, ...stamp(recorded) }
     }
+    if (stamp(meta)) this.metadata.set(id, stamp(meta))
     this.paths.set(id, file)
     const folder = path.dirname(file)
     const coverId = createHash('sha256').update(folder).digest('hex')
@@ -177,7 +193,7 @@ class Library {
     for (const t of item.q) {
       if (t.web) q.push(entry(t))
       else if (t.sample) q.push({ ...t, ...entry(t) })
-      else q.push({ ...(await this.register(t.file, true)), ...entry(t), art: t.art })
+      else q.push({ ...(await this.register(t.file, true, t)), ...entry(t), art: t.art })
     }
     return { ...item, q }
   }
@@ -188,7 +204,13 @@ class Library {
       if (t.sample) return { ...entry(t), sample: true, art: t.art, name: t.name, sec: t.sec }
       const file = this.paths.get(t.id)
       if (!file) throw Error('Unknown source')
-      return { file, ...entry(t), art: t.art }
+      return {
+        file,
+        ...(stamp(t) || this.metadata.get(t.id)),
+        ...(t.missing ? { offline: true } : {}),
+        ...entry(t),
+        art: t.art,
+      }
     })
   }
   edit(action) {
@@ -215,13 +237,17 @@ class Library {
       return { lists, folders }
     })
   }
+  // Call only from a serialized library or repair operation.
+  async writeLists(lists, folders) {
+    await atomicJSON(this.file, { version: 1, lists, folders })
+    this.lists = lists
+    this.folders = folders
+  }
   commit(change) {
     const run = async () => {
       if (!this.lists) throw Error('Damaged playlist file')
       const { lists, folders } = change()
-      await atomicJSON(this.file, { version: 1, lists, folders })
-      this.lists = lists
-      this.folders = folders
+      await this.writeLists(lists, folders)
     }
     const write = this.pending.then(run)
     this.pending = write.catch(() => {})
@@ -233,4 +259,4 @@ async function atomicJSON(file, obj) {
   await fs.writeFile(temp, JSON.stringify(obj, null, 2), 'utf8')
   await fs.rename(temp, file)
 }
-module.exports = { Library, mediaResponse, byteRange, atomicJSON }
+module.exports = { Library, mediaResponse, byteRange, atomicJSON, mediaID, stamp }

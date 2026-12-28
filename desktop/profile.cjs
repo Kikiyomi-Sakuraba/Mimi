@@ -2,6 +2,7 @@ const { tr } = require('./i18n.cjs')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const { Library, atomicJSON } = require('./files.cjs')
+const { preparePortableData } = require('./portable.cjs')
 
 async function read(file) {
   try {
@@ -14,15 +15,22 @@ async function read(file) {
   }
 }
 class Profile {
-  constructor(root) {
+  constructor(root, portableRoot = null) {
+    // Pairing keys and the legacy database always belong to the current OS user.
     this.root = root
-    this.dir = path.join(root, 'Data')
+    this.portable = !!portableRoot
+    this.dir = path.join(portableRoot || root, 'Data')
     this.options = path.join(this.dir, 'settings.v1.json')
     this.resume = path.join(this.dir, 'session.v1.json')
     this.library = new Library(this.dir)
     this.pending = Promise.resolve()
   }
   async init() {
+    if (this.portable) await preparePortableData(this.dir)
+    else await this.initStandard()
+    await this.library.init()
+  }
+  async initStandard() {
     await fs.mkdir(this.dir, { recursive: true })
     // 0.2 has a separate library and stores EQ in Chromium. Keep the originals untouched.
     try {
@@ -39,7 +47,6 @@ class Profile {
         if (!['EEXIST', 'ENOENT'].includes(e.code)) throw e
       }
     }
-    await this.library.init()
   }
   async picture() {
     await this.pending
@@ -70,7 +77,7 @@ class Profile {
     await this.pending
     let settings = await read(this.options)
     if (!settings) {
-      settings = { version: 1, prefs: {}, eq: legacy }
+      settings = { version: 1, prefs: {}, eq: this.portable ? {} : legacy }
       await atomicJSON(this.options, settings)
     }
     this.lastSettings = JSON.stringify(settings)
@@ -87,6 +94,31 @@ class Profile {
       }
     }
     return { prefs: settings.prefs, eq: settings.eq, session, dir: this.dir, warning }
+  }
+  // A repair takes a coherent backup while excluding library and autosave writes.
+  repair(task) {
+    const write = Promise.all([this.pending, this.library.pending]).then(task)
+    this.pending = this.library.pending = write.catch(() => {})
+    return write
+  }
+  async backupRepair() {
+    const base = path.join(this.dir, 'Backups')
+    await fs.mkdir(base, { recursive: true })
+    if (!(await fs.lstat(base)).isDirectory()) throw Error('Invalid backup directory')
+    const date = new Date().toISOString().replace(/[:.]/g, '-')
+    const dest = await fs.mkdtemp(path.join(base, 'repair-' + date + '-'))
+    for (const file of [this.library.file, this.options, this.resume]) {
+      let stat
+      try {
+        stat = await fs.lstat(file)
+      } catch (e) {
+        if (e.code === 'ENOENT') continue
+        throw e
+      }
+      if (!stat.isFile()) throw Error('Invalid data file')
+      await fs.copyFile(file, path.join(dest, path.basename(file)), fs.constants.COPYFILE_EXCL)
+    }
+    return dest
   }
   persist({ prefs, eq, session }) {
     const run = async () => {

@@ -17,6 +17,10 @@ module.exports = async ({ c, js, root, wait, coords, drop, bg }) => {
       await c.debugger.sendCommand('Input.dispatchDragEvent', { type, ...pos, data })
     await wait(180)
   }
+  await js('document.querySelector("#settings").click();document.querySelector("[data-tab=audio]").click()')
+  assert.equal(await js('document.querySelector("#urlStart").checked'), false)
+  await js('document.querySelector("#urlStart").click();document.querySelector("dialog .x").click()')
+  await wait(150)
   const yt = 'https://youtu.be/abcdefghijk?t=1m2s'
   await drag({ 'text/uri-list': yt, 'text/plain': yt }, 2)
   assert.deepEqual(await rows(), ['YouTube · abcdefghijk1:02 〜 最後'])

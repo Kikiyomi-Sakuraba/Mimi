@@ -36,46 +36,119 @@ native?.onRemote((m) => {
   for (const r of clients.values()) r.status()
   window.dispatchEvent(new Event('mimi-firefox'))
 })
+function setupLink(key, text) {
+  // Navigate via the main process allowlist. No external URL is loaded in the renderer.
+  return `<a class="companionLink" data-guide="${key}" role="link" tabindex="0">${text}<span aria-hidden="true">↗</span></a>`
+}
+function stores() {
+  if (!native?.about) return ''
+  return `<div class="companionStores">
+    ${setupLink('firefox', tr('Firefox 版を入手'))}
+    ${setupLink('chrome', tr('Chrome 版の掲載を確認'))}
+  </div>
+  <p class="dim">${tr('リンクは既定のブラウザーで開きます。Chrome 版が表示されない場合は、別配布の ZIP と下の連携ガイドをご利用ください。')} ${setupLink('releases', tr('Chrome 手動導入用 ZIP の配布先'))}</p>`
+}
+
+function troubleshooting() {
+  return `<details class="autoplayHelp">
+    <summary>${tr('動画が自動で再生されないとき')}</summary>
+    <p class="dim">${tr('まず動画ページで再生を押してください。ログインや視聴確認が必要な場合もあります。')}</p>
+    <p class="dim"><b>Firefox</b>　${tr('次回からもこのサイトで許可するには、アドレスバー左の自動再生アイコンで「音声と動画を許可」を選び、再読み込みします。')}</p>
+    <p class="dim"><b>Chrome</b>　${tr('音が出ない場合は、サイトの設定で音声を許可します。音声を許可しても、再生ボタンの操作が必要な場合があります。')}</p>
+  </details>`
+}
+
 export function pairUI(dialog) {
   const root = $('#firefox', dialog)
   function update() {
-    root.innerHTML = `<h4>${tr('ブラウザー連携')}　<small>${state === 'ready' ? agent + ' ・ ' : ''}${labels[state]}</small></h4>
-  <p class="dim">${tr('ブラウザー拡張機能 Mimi Companion（Firefox用・Chrome用）と接続して、YouTube・ニコニコ動画・BilibiliのURLを再生できます。全体音量とペイン音量を掛けた値を動画に設定します。初めは小音量でお試しください。')}</p>
-  <details><summary>${tr('拡張機能の入れ方')}</summary><p class="dim"><b>Firefox</b>　${tr('署名済みの XPI がある場合は、about:addons の歯車から「ファイルからアドオンをインストール」を選びます。')}</p><p class="dim"><b>Chrome</b>　${tr('同梱の chrome フォルダーを chrome://extensions のデベロッパーモードで読み込みます。')}</p></details>
-  <label class="prefRow"><span class="grow">${tr('ペインごとに専用ウィンドウで開く')}<small>${tr('次の動画から適用。別タブに切り替えたときの停止対策です。')}</small></span><input type="checkbox" role="switch" id="webWindow"></label>
-  <div class="flex"><button class="boxed">${state === 'offline' ? tr('接続コードを発行') : state === 'waiting' ? tr('取り消す') : tr('ペアリング解除')}</button>${code ? `<input class="grow" readonly aria-label="${tr('接続コード')}"><button class="primary copy">${tr('コピー')}</button>` : ''}</div>
-  ${code ? `<p class="dim">${tr('3分以内にFirefox または Chrome の拡張機能に貼り付けてください。コードは共有しないでください。')}</p>` : ''}`
+    const first = state === 'offline'
+    const pairing = first || state === 'waiting'
+    const ready = state === 'ready'
+    const autoplayOpen = $('.autoplayHelp', root)?.open
+    const hadFocus = root.contains(document.activeElement)
+    const action = first
+      ? tr('接続コードを発行')
+      : state === 'waiting'
+        ? tr('取り消す')
+        : tr('ペアリング解除')
+    root.dataset.connection = state
+    root.innerHTML = `<div class="companionHeading">
+      <h4>${tr('ブラウザー連携')}</h4><small role="status"></small>
+    </div>
+    ${
+      pairing
+        ? `
+      <p class="dim">${tr('YouTube・ニコニコ動画・Bilibili の動画を同じPCのブラウザーで再生できます。')}</p>
+      <div class="companionStep">
+        <b>${tr('ブラウザーに Mimi Companion を追加')}</b>
+        ${stores()}
+      </div>
+      <div class="companionStep">
+        <b>${tr('接続コードでペアリング')}</b>
+        <p class="dim">${tr('コードを発行してコピーし、3分以内にブラウザーの拡張機能メニューから Mimi Companion を開いて貼り付け、「接続」を押します。')}</p>
+      </div>`
+        : ''
+    }
+    ${ready ? `<p class="dim">${tr('動画のリンクをペインにドロップし、追加された行をダブルクリックします。動画の音量は全体音量とペイン音量の積です。初めは小音量でお試しください。')}</p>` : ''}
+    <div class="companionActions">
+      <button class="pairAction ${first ? 'primary' : 'boxed'}">${action}</button>
+      ${code ? `<div class="flex companionCode"><input class="grow" readonly aria-label="${tr('接続コード')}"><button class="primary copy">${tr('コピー')}</button></div>` : ''}
+    </div>
+    ${code ? `<p class="dim">${tr('コードは他の人と共有しないでください。')}</p>` : ''}
+    ${pairing ? '' : `<p class="dim pairHint"></p><details class="companionInstall"><summary>${tr('拡張機能の入れ方')}</summary>${stores()}</details>`}
+    ${troubleshooting()}
+    ${native?.about ? `<button class="companionGuide" data-guide="browser">${icon('list')}${tr('ブラウザー連携ガイド')}</button>` : ''}
+    <label class="prefRow"><span class="grow">${tr('ペインごとに専用ウィンドウで開く')}<small>${tr('次の動画から適用。別タブに切り替えたときの停止対策です。')}</small></span><input type="checkbox" role="switch" id="webWindow"></label>`
+    $('.companionHeading small', root).textContent = (ready ? agent + ' ・ ' : '') + labels[state]
+    if (autoplayOpen) $('.autoplayHelp', root).open = true
     const separate = $('#webWindow', root)
     separate.checked = !!prefs.webWindow
     separate.onchange = () => {
       prefs.webWindow = separate.checked
       changed()
     }
-    const hint = document.createElement('p')
-    hint.className = 'dim'
-    hint.textContent = temporary
-      ? tr('保存できなかったため、今回は終了までの接続です。')
-      : state === 'conflict'
-        ? tr('接続先を使用できません。ペアリング解除後に新しいコードを発行してください。')
-        : state === 'reconnecting'
-          ? tr(
-              '拡張機能を読み込むと自動で接続します。接続できない場合はペアリング解除後に新しいコードを発行してください。',
-            )
-          : tr(
-              '接続できるブラウザーは1つです。切り替えるにはペアリングを解除し、新しいコードで接続します。',
-            )
-    root.append(hint)
-    if(native?.about){
-      const guide=document.createElement('button')
-      guide.className='boxed'
-      guide.textContent=tr('ブラウザー連携ガイド')
-      guide.onclick=()=>native.about('open','browser').then(e=>{if(e)msg(tr('操作に失敗しました'))})
-      root.append(guide)
+    const hint = $('.pairHint', root)
+    if (hint)
+      hint.textContent = temporary
+        ? tr('保存できなかったため、今回は終了までの接続です。')
+        : state === 'conflict'
+          ? tr('接続先を使用できません。ペアリング解除後に新しいコードを発行してください。')
+          : state === 'reconnecting'
+            ? tr(
+                '拡張機能を読み込むと自動で接続します。接続できない場合はペアリング解除後に新しいコードを発行してください。',
+              )
+            : tr(
+                '接続できるブラウザーは1つです。切り替えるにはペアリングを解除し、新しいコードで接続します。',
+              )
+    const report = () => {
+      const note = $('.prefMessage', dialog)
+      if (note) note.textContent = tr('操作に失敗しました')
+      else msg(tr('操作に失敗しました'))
     }
-    $('button', root).onclick = async () => {
-      if (state === 'offline') return native.pair()
-      if (state === 'ready' && !confirm(tr('専用タブを閉じてペアリングを解除しますか？'))) return
-      if (!(await native.unpair())) msg(tr('接続情報を削除できませんでした'))
+    for (const link of root.querySelectorAll('[data-guide]')) {
+      link.onclick = async () => {
+        try {
+          if (await native.about('open', link.dataset.guide)) report()
+        } catch {
+          report()
+        }
+      }
+      if (link.tagName === 'A')
+        link.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            if (!e.repeat) link.click()
+          }
+        }
+    }
+    $('.pairAction', root).onclick = async () => {
+      try {
+        if (state === 'offline') return await native.pair()
+        if (state === 'ready' && !confirm(tr('専用タブを閉じてペアリングを解除しますか？'))) return
+        if (!(await native.unpair())) msg(tr('接続情報を削除できませんでした'))
+      } catch {
+        report()
+      }
     }
     if (code) {
       const input = $('input[readonly]', root)
@@ -83,9 +156,11 @@ export function pairUI(dialog) {
       input.onclick = () => input.select()
       $('.copy', root).onclick = (e) => {
         input.select()
-        if (document.execCommand('copy')) e.target.textContent = tr('コピー済み')
+        if (document.execCommand('copy')) e.currentTarget.textContent = tr('コピー済み')
+        else report()
       }
     }
+    if (hadFocus && pairing) ($('.copy', root) || $('.pairAction', root)).focus({ preventScroll: true })
   }
   update()
   window.addEventListener('mimi-firefox', update)
@@ -131,12 +206,15 @@ export class Remote {
   }
   status() {
     if (state !== 'ready') {
+      if (this.id && (this.running || this.sleepHold || this.mode === 'wait')) this.unconfirmed = true
       this.reset()
       this.resolve?.(false)
     }
     if (this.p.track?.web) this.paint()
   }
   reset() {
+    this.sleepAck?.(false)
+    this.sleepHold = false
     this.id = null
     this.running = false
     this.confirm = ''
@@ -148,6 +226,7 @@ export class Remote {
     clearTimeout(this.timer)
   }
   load(t) {
+    this.unconfirmed = false
     this.reset()
     for (const control of this.p.el.querySelectorAll('.rew,.fwd')) control.disabled = !!t?.web
     this.box.hidden = !t?.web
@@ -185,7 +264,8 @@ export class Remote {
     p.changed(p)
   }
   volume() {
-    return (this.p.vol * Number($('.master input').value)) / 10000
+    if (this.sleepHold) return 0
+    return (this.p.vol * Number($('.master input').value) * this.p.master.sleepLevel) / 10000
   }
   volumeHint() {
     const p = this.p
@@ -231,6 +311,12 @@ export class Remote {
       if (!$('dialog').open) this.settings()
       return
     }
+    this.unconfirmed = false
+    if (this.sleepHold) {
+      this.sleepAck?.(false)
+      this.sleepHold = false
+      this.sendVolume()
+    }
     if (this.id && this.mode === 'blocked') this.send('focus')
     if (this.id && this.mode !== 'ended') return this.send('play')
     this.id = crypto.randomUUID()
@@ -254,6 +340,33 @@ export class Remote {
   }
   pause() {
     this.send('pause')
+  }
+  async sleepPause() {
+    // Don't restore the browser's output level on a tab that might still
+    // be playing. It may still be loading, buffering or waiting for input.
+    let ok = !this.unconfirmed
+    if (this.id && this.mode !== 'ended') {
+      clearTimeout(this.timer)
+      this.sleepHold = true
+      this.sleepSettling = ['loading', 'wait', 'buffer', 'blocked'].includes(this.mode)
+      this.sleepPausedAt = null
+      this.running = false
+      this.mode = 'paused'
+      this.paint()
+      this.pause()
+      this.nextPause = performance.now() + 500
+      ok = await new Promise((resolve) => {
+        const timer = setTimeout(() => this.sleepAck?.(false), 4000)
+        this.sleepAck = (confirmed) => {
+          clearTimeout(timer)
+          this.sleepAck = null
+          resolve(confirmed)
+        }
+      })
+    }
+    if (!ok && this.p.sleepPaused)
+      msg(tr('ブラウザーの停止を確認できません。タブを確認してから再生してください'))
+    return ok
   }
   seek(time) {
     const [start, end] = bounds(this.p.track, this.duration)
@@ -305,20 +418,45 @@ export class Remote {
     }
     if (m.state === 'thumbnail') return p.thumbnail(t.web, m.image)
     if (['lost', 'closed', 'openFailed'].includes(m.state)) {
+      this.sleepAck?.(m.state !== 'lost')
       this.reset()
       this.mode = m.state === 'openFailed' ? 'openFailed' : 'lost'
       this.paint()
       return
+    }
+    if (this.sleepHold) {
+      // A page still loading can report 'paused' before its delayed autoplay.
+      // Wait for stable pause reports across multiple Companion polls.
+      if (this.sleepSettling && m.state === 'paused') {
+        const now = performance.now()
+        this.sleepPausedAt ??= now
+        if (now - this.sleepPausedAt < 650) return
+      }
+      if (m.state !== 'paused' && m.state !== 'ended') {
+        this.sleepSettling = true
+        this.sleepPausedAt = null
+        // A delayed play response can race the first pause command.
+        if (['playing', 'buffer'].includes(m.state) && performance.now() >= this.nextPause) {
+          this.nextPause = performance.now() + 500
+          this.sendVolume()
+          this.pause()
+        }
+        return
+      }
+      this.sleepHold = false
+      this.sleepAck?.(true)
+      this.sendVolume()
     }
     if (m.state === 'ended') {
       if (this.mode === 'ended') return
       this.mode = 'ended'
       this.running = false
       this.paint()
-      if (p.el.hidden) return
+      if (p.el.hidden || p.sleepPaused) return
       p.step(1, true)
       return
     }
+    if (m.state === 'playing') p.sleepPaused = false
     if (m.state === 'loading' && this.expired) m.state = 'wait'
     const resized =
       (this.duration || 0) !== m.duration || this.notice !== tr(m.notice) || this.confirm !== m.confirm

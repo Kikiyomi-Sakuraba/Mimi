@@ -14,7 +14,7 @@ import {
   MATROSKA,
   QTFF,
 } from 'mediabunny'
-const bins = 4096
+import { peakBins as bins } from './wave-cache.js'
 self.onmessage = async ({ data: { file, url, seconds } }) => {
   let input
   try {

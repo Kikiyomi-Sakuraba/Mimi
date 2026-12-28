@@ -56,6 +56,7 @@ export function pack(t) {
     name,
     sec,
     id,
+    ...(native && id ? { size: t.size, mtime: t.mtime, missing: !!t.missing } : {}),
     ...(!sample && !native ? { file: t.file } : {}),
   }
 }

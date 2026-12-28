@@ -1,5 +1,7 @@
+import { suggestRepair } from './repair.js'
+import { queueControls } from './queue.js'
 import { tr } from './i18n.js'
-import { droppedPages, shortcut } from './drop.js'
+import { droppedPages, shortcut, uniquePages } from './drop.js'
 import { schedule } from './fade.js'
 import { bounds, clipLabel, display, edit, addURL } from './clips.js'
 import { Remote } from './remote.js'
@@ -66,8 +68,9 @@ function paneView(index) {
 }
 
 export class Pane {
-  constructor(index, ctx, master, changed) {
+  constructor(index, ctx, master, changed, withDemo = true) {
     this.ctx = ctx
+    this.master = master
     this.index = index
     this.changed = changed
 
@@ -117,8 +120,10 @@ export class Pane {
       if (this.track?.web === detail) $('.art', el).innerHTML = cover(this.track)
       if (this.q.some((t) => t.web === detail)) this.rows()
     })
+    this.controls = queueControls(this,tr('クリックで選択、ダブルクリックで再生。番号をドラッグして範囲選択、曲名をドラッグして移動。Ctrlでコピー。'))
     this.bind()
     $('.wave', el).title = tr('Shift＋クリックで開始位置、Alt＋クリックで終了位置を指定')
+    if (!withDemo) return
     this.q = Array.from({ length: 4 }, (_, j) => {
       const art = ([0, 4, 2][index] + j) % 8
       return { sample: true, name: titles[art], art, sec: 36 + 4 * art }
@@ -227,13 +232,14 @@ export class Pane {
       )
       try {
         if (window.mimi) {
-          const pages = droppedPages(dt)
+          let pages = droppedPages(dt)
           if (!pages.length) {
             for (const f of shortcuts) {
               const t = await shortcut(f).catch(() => null)
               if (t) pages.push(t)
             }
           }
+          pages=uniquePages(pages)
           if (pages.length) {
             const media = files.filter((f) => mime(f.name))
             this.add(media.length ? [...(await fromFiles(media)), ...pages] : pages)
@@ -256,9 +262,7 @@ export class Pane {
     }
     r('.queue .trash').onclick = () => {
       if (this.q.length && confirm(tr('このペインのキューを空にしますか？'))) {
-        this.q = []
-        this.collection = null
-        this.load(-1)
+        this.controls.clear()
       }
     }
     r('section .save').onclick = () => library(this, true)
@@ -327,7 +331,7 @@ export class Pane {
         this.pendingPlay = false
         this.play()
       }
-      if (!this.el.hidden) this.wave.start(this.track)
+      if (!this.el.hidden) this.startWave()
     }
     a.ontimeupdate = () => {
       this.checkEnd()
@@ -431,6 +435,7 @@ export class Pane {
   }
   play() {
     if (!this.track || this.el.hidden) return
+    this.sleepPaused = false
     if (this.remote.barrier) {
       this.deferred = true
       this.updateButtons()
@@ -460,7 +465,8 @@ export class Pane {
     else this.play()
   }
   step(dir, auto = false) {
-    if (!this.q.length) return
+    // An ended event may already be queued when a timer pauses the player.
+    if (!this.q.length || (auto && this.sleepPaused)) return
     const i = nextIndex(this.i, this.q.length, this.loop, dir, auto)
     if (this.track?.web && i === this.i) return this.load(i, true)
     if (i < 0) {
@@ -484,13 +490,20 @@ export class Pane {
       this.collection = null
     }
     const first = this.q.length === 0
-    for (const f of files) this.q.push({ ...f, art: this.q.length % 8 })
+    for (const f of files) {
+      const t={...f,art:this.q.length%8}
+      if(t.web && t.clip?.start && !prefs.urlStart){
+        if(t.clip.end)t.clip={...t.clip,start:0}
+        else delete t.clip
+      }
+      this.q.push(t)
+    }
     if (first) this.load(0)
     else this.rows()
     this.readMetadata()
   }
   replace(item) {
-    this.q = item.q
+    this.q = localizeSamples(item.q)
     this.collection = { id: item.id, name: item.name, folder: item.folder }
     this.load(0, false, item.eq ? safeEQ(item.eq) : undefined)
     this.readMetadata()
@@ -498,13 +511,16 @@ export class Pane {
   async relink(t) {
     try {
       const [other] = await pick(true)
-      const i = this.q.indexOf(t)
-      if (i === -1 || !other) return
-      this.q[i] = { ...other, art: t.art, alias: t.alias, clip: t.clip }
-      if (i === this.i) this.load(i)
-      else this.rows()
-      this.readMetadata()
-      msg(tr('ファイルを再指定しました。リストに残すには上書き保存してください'))
+      if (!this.q.includes(t) || !other) return
+      await suggestRepair(t, other, () => {
+        const i = this.q.indexOf(t)
+        if (i === -1) return
+        this.q[i] = { ...other, art: t.art, alias: t.alias, clip: t.clip }
+        if (i === this.i) this.load(i)
+        else this.rows()
+        this.readMetadata()
+        msg(tr('ファイルを再指定しました。リストに残すには上書き保存してください'))
+      })
     } catch {
       pickerError()
     }
@@ -534,7 +550,7 @@ export class Pane {
   }
   restore(saved) {
     this.collection = null
-    this.q = saved.q
+    this.q = localizeSamples(saved.q)
     this.volume(saved.vol)
     const pan = $('.rail input', this.el)
     pan.value = saved.balance
@@ -544,6 +560,9 @@ export class Pane {
     this.load(saved.i, false, saved.base, saved)
     this.readMetadata()
   }
+  startWave() {
+    this.wave.start(this.track, this.demo?.wave)
+  }
   load(index, run = false, eq, saved) {
     const a = this.audio
     a.pause()
@@ -551,6 +570,8 @@ export class Pane {
     this.deferred = false
     this.remote.release()
     this.wave.clear()
+    this.demo?.release()
+    this.demo = null
     if (this.blobURL) URL.revokeObjectURL(this.blobURL)
     this.blobURL = null
     this.i = index
@@ -564,8 +585,10 @@ export class Pane {
       a.load()
       if (run) this.play()
     } else if (t && !t.missing && !t.failed) {
-      if (t.sample && !t.file) t.file = demo(t.art)
-      if (t.url) a.src = t.url
+      if (t.sample) {
+        this.demo = demo(t.art)
+        a.src = this.demo.url
+      } else if (t.url) a.src = t.url
       else a.src = this.blobURL = trackURL(t)
       if (run) this.play()
     } else {
@@ -677,48 +700,21 @@ export class Pane {
       row.innerHTML = `<div class="idx">${i === this.i && this.running ? icon('sound') : String(i + 1).padStart(2, '0')}</div>
    ${cover(t)}<div class="grow cut" title="${esc(t.web || t.name)}">${esc(display(t))}${t.clip ? '<small class="cut segment">' + esc(clipLabel(t)) + '</small>' : ''}</div>
    <span class="time">${t.missing ? tr('見つかりません') : t.noAudio ? tr('音声なし') : t.failed ? tr('再指定') : fmt(t.sec)}</span>${btn('pencil', tr('表示名・再生範囲を編集'))}${btn('x', tr('リストから外す'))}`
-      row.onclick = () => {
+      this.controls.bind(row,t,()=>{
         if (t.missing || t.failed) this.relink(t)
         else if (i === this.i) this.toggle()
-        else this.load(i, true)
-      }
-      row.onkeydown = (e) => {
-        if (e.key === 'Enter' && e.target === row) row.click()
-      }
+        else this.load(i,true)
+      })
       $('.pencil', row).onclick = (e) => {
         e.stopPropagation()
         edit(this, t)
       }
-      row.oncontextmenu = (e) => {
-        e.preventDefault()
-        edit(this, t)
-      }
-      $('.x', row).onclick = (e) => {
-        e.stopPropagation()
-        this.q.splice(i, 1)
-        if (i === this.i) this.load(Math.min(i, this.q.length - 1), this.running)
-        else {
-          if (i < this.i) this.i--
-          this.rows()
-        }
-        if (!this.q.length) this.collection = null
-      }
-      row.ondragstart = (e) => {
-        e.dataTransfer.setData('mimi/' + this.index, String(i))
-        e.dataTransfer.effectAllowed = 'move'
-      }
-      row.ondragend = () => this.el.classList.remove('over')
-      row.ondrop = (e) => {
-        const j = e.dataTransfer.getData('mimi/' + this.index)
-        if (!/^\d+$/.test(j) || +j >= this.q.length) return
-        const current = this.track
-        this.q.splice(i, 0, this.q.splice(+j, 1)[0])
-        this.i = this.q.indexOf(current)
-        this.rows()
-      }
       fragment.append(row)
     })
+    const focused=root.contains(document.activeElement)
     root.replaceChildren(fragment)
+    this.controls.paint()
+    if(focused)root.focus({preventScroll:true})
   }
   updateButtons() {
     const blocked = this.track?.web && this.remote.mode === 'blocked'
@@ -846,4 +842,8 @@ export class Pane {
     this.updateButtons()
     this.tick()
   }
+}
+
+function localizeSamples(queue) {
+  return queue.map(t => t.sample && titles[t.art] ? {...t, name: titles[t.art]} : t)
 }

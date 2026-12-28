@@ -8,3 +8,6 @@ Data/
 *.pem
 *.zip
 *.xpi
+
+# Machine-local portable mode flag
+portable.ini

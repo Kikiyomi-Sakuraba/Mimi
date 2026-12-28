@@ -28,13 +28,21 @@ app.on('web-contents-created', (_, c) => {
   }
   async function coords(sel) {
     return js(
-      `(()=>{let r=document.querySelector("${sel}").getBoundingClientRect();return {x:Math.floor(r.x+r.width/2),y:Math.floor(r.y+r.height/2)}})()`,
+      `(()=>{let r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return {x:Math.floor(r.x+r.width/2),y:Math.floor(r.y+r.height/2)}})()`,
     )
   }
   async function click(sel, modifiers = []) {
     const pos = await coords(sel)
     for (const type of ['mouseMove', 'mouseDown', 'mouseUp'])
       c.sendInputEvent({ type, ...pos, modifiers, button: 'left', clickCount: 1 })
+    await wait(180)
+  }
+  async function playRow(sel) {
+    await js(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:"nearest"})`)
+    const pos = await coords(sel)
+    for (const clickCount of [1, 2])
+      for (const type of ['mouseDown', 'mouseUp'])
+        c.sendInputEvent({ type, ...pos, button: 'left', clickCount })
     await wait(180)
   }
   async function drop(sel, files) {
@@ -87,7 +95,7 @@ app.on('web-contents-created', (_, c) => {
       await until('document.querySelectorAll("article:first-child .row").length===6')
       assert(!(await js('document.body.classList.contains("wall")')))
       for (const [i, name] of files.entries()) {
-        await click('article:first-child .row:nth-child(' + (i + 1) + ') .cut')
+        await playRow('article:first-child .row:nth-child(' + (i + 1) + ') .cut')
         await until('players[0].a.currentTime>.18&&!players[0].a.paused&&peak()>.04')
         await until('document.querySelector(".title small").textContent.includes("48 kHz")')
         const data = await js(
@@ -97,7 +105,7 @@ app.on('web-contents-created', (_, c) => {
         assert.equal(data[0], name)
         assert.equal(data[1], -1)
       }
-      await click('article:first-child .row:first-child .cut')
+      await playRow('article:first-child .row:first-child .cut')
       await until('players[0].a.currentTime>.1&&peak()>.04')
       await click('.play')
       await js('players[0].a.currentTime=4')
@@ -108,11 +116,11 @@ app.on('web-contents-created', (_, c) => {
       await click('#mini')
       await until('!!document.querySelector(".mini .clock")')
       assert.equal(await js('document.querySelector(".mini .clock").textContent'), '-0:08 / 0:12')
-      await click('.mini:last-child .clock', ['shift'])
+      await click('.mini[data-channel="2"] .clock', ['shift'])
       await until(
         'Array.from(document.querySelectorAll(".mini .clock")).every(x=>x.textContent.startsWith("-"))',
       )
-      await click('.mini:nth-of-type(3) .clock')
+      await click('.mini[data-channel="1"] .clock')
       const modes = () =>
         js('[...document.querySelectorAll("article .clock")].map(e=>e.textContent.startsWith("-"))')
       assert.deepEqual(await modes(), [true, false, true])

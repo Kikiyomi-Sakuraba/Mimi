@@ -56,8 +56,8 @@ await build({
 })
 const worker = await bundle('peaks.worker.js')
 const app = await bundle('app.js', { WORKER_SOURCE: JSON.stringify(worker) })
-const style =
-  (await read('src/styles.css')) + (await read('src/update.css')) + (await read('src/personal.css'))
+const styles = ['styles', 'update', 'personal', 'sleep', 'menu', 'help', 'repair', 'alarm', 'companion-setup', 'toolbar']
+const style = (await Promise.all(styles.map(name => read('src/' + name + '.css')))).join('\n')
 const template = await read('src/template.html')
 const notice =
   'Mediabunny 1.66.8 © Vanilagy and contributors, MPL-2.0. Source: https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz\n' +

@@ -1,3 +1,4 @@
+import { droppedPages } from './drop.js'
 import { tr } from './i18n.js'
 import { $, show, esc, fmt } from './ui.js'
 import { page } from '../desktop/entry.cjs'
@@ -228,7 +229,7 @@ export function edit(p, t) {
       clip: Object.values(clip).some(Boolean) ? clip : undefined,
     }
     if (copy) {
-      p.q.splice(i + 1, 0, { ...t, ...fields, checked: false, wave: t.wave?.done ? t.wave : undefined })
+      p.q.splice(i + 1, 0, { ...t, ...fields, checked: false })
       if (p.i > i) p.i++
       p.readMetadata()
     } else {
@@ -266,7 +267,7 @@ export function links(p, text) {
 export function addURL(p) {
   const d = show(
     tr('動画URLを追加'),
-    `<form class="itemForm"><label> ${tr('YouTube・ニコニコ動画・Bilibili')}<textarea rows="4" placeholder="${tr('https://…　複数の場合は1行ずつ')}"></textarea></label><small>${tr('再生するときにブラウザーの専用タブを開きます。')}<br>${tr('接続は設定の「再生と出力」から行えます。')}</small><div role="alert"></div><button class="primary">${tr('キューに追加')}</button></form>`,
+    `<form class="itemForm"><label> ${tr('YouTube・ニコニコ動画・Bilibili')}<textarea rows="6" placeholder="${tr('https://…　複数の場合は1行ずつ')}"></textarea></label><small>${tr('動画一覧をブラウザーで選択してコピーし、ここに貼り付けると、追加前にリンクを確認できます。')}<br>${tr('再生するときにブラウザーの専用タブを開きます。')}<br>${tr('接続は設定の「ブラウザー」から行えます。')}</small><div role="alert"></div><button class="primary">${tr('キューに追加')}</button></form>`,
     'itemDialog',
   )
   $('form', d).onsubmit = (e) => {
@@ -276,5 +277,20 @@ export function addURL(p) {
       return ($('[role=alert]', d).textContent = tr('対応する動画のHTTPSリンクを入力してください。'))
     d.close()
   }
-  $('textarea', d).focus()
+  const field=$('textarea',d)
+  field.onpaste=e=>{
+    if(!e.clipboardData.types.includes('text/html'))return
+    const items=droppedPages(e.clipboardData)
+    if(!items.length)return
+    e.preventDefault()
+    const urls=items.map(t=>{
+      const url=new URL(t.web)
+      if(t.clip?.start)url.searchParams.set('t',t.clip.start)
+      if(t.clip?.end)url.searchParams.set('end',t.clip.end)
+      return url.href
+    })
+    field.setRangeText((field.selectionStart?'\n':'')+urls.join('\n')+'\n',field.selectionStart,field.selectionEnd,'end')
+    $('[role=alert]',d).textContent=tr('動画URLを追加')+' × '+items.length
+  }
+  field.focus()
 }

@@ -14,7 +14,7 @@ for (const v of R.Resource.VersionInfo.fromEntries(res.entries)) {
     v.setFileVersion(...version, 0, loc.lang)
     v.setProductVersion(...version, 0, loc.lang)
     v.setStringValues(loc, {
-      FileDescription: 'Mimi — ASMR Player',
+      FileDescription: 'Mimi',
       ProductName: 'Mimi',
       InternalName: 'Mimi',
       OriginalFilename: 'Mimi.exe',
@@ -35,3 +35,13 @@ for (const g of R.Resource.IconGroupEntry.fromEntries(check.entries)) {
   )
 }
 console.log('Mimi resources verified', check.entries.length)
+const builds = R.Resource.VersionInfo.fromEntries(check.entries)
+assert(builds.length > 0)
+for (const v of builds)
+  for (const lang of v.getAllLanguagesForStringValues()) {
+    const values = v.getStringValues(lang)
+    assert.equal(values.ProductName, 'Mimi')
+    assert.equal(values.OriginalFilename, 'Mimi.exe')
+    assert.equal(values.FileVersion, [...version, 0].join('.'))
+    assert.equal(values.ProductVersion, values.FileVersion)
+  }

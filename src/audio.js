@@ -14,7 +14,11 @@ export function masterBus(ctx) {
   guard.knee.value = 0
   guard.attack.value = 0.002
   guard.release.value = 0.15
-  master.connect(guard).connect(ctx.destination)
+  // Timer attenuation is independent of the user's saved master and per-pane gains.
+  const sleep = ctx.createGain()
+  master.sleepGain = sleep.gain
+  master.sleepLevel = 1
+  master.connect(guard).connect(sleep).connect(ctx.destination)
   return master
 }
 export function channel(ctx, source, bus) {

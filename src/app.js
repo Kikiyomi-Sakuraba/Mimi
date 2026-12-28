@@ -1,3 +1,8 @@
+import { setupRepair } from './repair.js'
+import { setupAlarm } from './alarm.js'
+import { setupSleep } from './sleep.js'
+import { openHelp } from './help.js'
+import { openFiles } from './external.js'
 import { tr } from './i18n.js'
 import { initLook, renderLook } from './look.js'
 import { prefs, startup, persist } from './profile.js'
@@ -45,8 +50,8 @@ function pause() {
   if (!playing.length) return false
   paused.clear()
   for (const p of playing) {
-    paused.add(p)
     p.pause()
+    paused.add(p)
   }
   activity()
   return true
@@ -70,7 +75,27 @@ slider.oninput = () => {
 }
 slider.oninput()
 
+async function expandPlayer() {
+  if (compact) await mini()
+  else if (popup) {
+    popup.close()
+    releaseMini()
+    window.focus()
+  }
+}
+const sleep = setupSleep(ctx, master, panes, pause, expandPlayer)
+const alarm = setupAlarm(ctx, expandPlayer)
+const helpButton = $('#help')
+helpButton.innerHTML = icon('help')
+label(helpButton, tr('ヘルプとショートカット') + ' (F1)')
+helpButton.onclick = openHelp
+window.addEventListener('mimi-expand-help', async () => {
+  if (compact) await mini()
+  openHelp()
+})
 function releaseMini() {
+  sleep.detach()
+  alarm.detach()
   for (const p of panes) p.mini = null
   popup = null
 }
@@ -140,8 +165,16 @@ async function mini() {
   if (popup)
     popup.onkeydown = (e) => {
       if (e.key === 'Escape' && !e.defaultPrevented) popup?.close()
+      if (e.key === 'F1') {
+        e.preventDefault()
+        popup?.close()
+        window.focus()
+        openHelp()
+      }
     }
   for (const p of rows) p.mountMini(root)
+  sleep.mount(root)
+  alarm.mount(root)
   activity()
 }
 function fitWindow(n) {
@@ -153,7 +186,7 @@ function fitWindow(n) {
     .catch(() => msg(tr('ウィンドウ幅を調整できませんでした')))
 }
 window.addEventListener('mimi-width', () => fitWindow(visible().length))
-function layout(n, allocate = n) {
+function layout(n, restoreCount = 0) {
   fitWindow(n)
   if (popup) {
     popup.close()
@@ -163,15 +196,18 @@ function layout(n, allocate = n) {
   main.dataset.panes = n
   main.style.setProperty('--panes', n)
   main.scrollLeft = 0
-  while (panes.length < allocate) panes.push(new Pane(panes.length, ctx, master, activity))
+  // Restoring a session/set supplies queues immediately, including hidden panes.
+  while (panes.length < Math.max(n, restoreCount))
+    panes.push(new Pane(panes.length, ctx, master, activity, !restoreCount))
   panes.forEach((p, i) => {
     p.el.hidden = i >= n
     if (i >= n) {
       p.pause()
       paused.delete(p)
       p.wave.clear()
-    } else if (p.wasHidden && p.track && Number.isFinite(p.audio.duration) && p.audio.duration > 0)
-      p.wave.start(p.track)
+    } else if (
+      !restoreCount && p.wasHidden && p.track && Number.isFinite(p.audio.duration) && p.audio.duration > 0
+    ) p.startWave()
     p.wasHidden = p.el.hidden
   })
   Array.from(nav.children).forEach((b, i) => {
@@ -199,7 +235,7 @@ out.innerHTML = icon('mini') + `<span>${tr('ミニプレーヤー')}</span>`
 out.onclick = mini
 window.ondragover = window.ondrop = (e) => e.preventDefault()
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !e.repeat && e.target === document.body && !$('dialog').open) {
+  if (e.code === 'Space' && !e.repeat && e.target === document.body && !$('dialog[open]')) {
     e.preventDefault()
     group()
   }
@@ -277,10 +313,55 @@ async function boot() {
     layout(2)
     msg(tr('データを読み込めませんでした。設定と前回の状態の自動保存を停止しました'))
   }
-  setupOutput(ctx, pause, visible)
+  setupOutput(ctx, () => {
+    const sounded = alarm.stopSound()
+    return pause() || sounded
+  }, visible)
+  setupRepair(panes)
   if (ready) persist(snapshot)
+  let last = 0
+  for (const event of ['pointerdown', 'focusin', 'wheel']) {
+    document.addEventListener(event, (e) => {
+      const el = e.target.closest?.('[data-channel]')
+      if (el) last = Number(el.dataset.channel)
+    }, true)
+  }
+  if (window.mimi) {
+    $('#settings').setAttribute('aria-keyshortcuts', 'Control+,')
+    out.setAttribute('aria-keyshortcuts', 'Control+M')
+    window.addEventListener('keydown', (e) => {
+      if (
+        !e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.repeat || e.isComposing ||
+        e.defaultPrevented || $('dialog[open], .queueMenu:popover-open') ||
+        e.target.closest?.('textarea,select,input:not([type=range]),[contenteditable=true]')
+      ) return
+      const key = e.key.toLowerCase()
+      if (key === 'm') {
+        e.preventDefault()
+        mini()
+      } else if (!compact && key === ',') {
+        e.preventDefault()
+        $('#settings').click()
+      } else if (!compact && key === 'o') {
+        e.preventDefault()
+        const target = visible().find((p) => p.index === last) || panes[0]
+        $('.plus', target.el).click()
+      }
+    })
+  }
+  window.mimi?.onFiles?.((items, failed) => {
+    const target = openFiles(visible(), last, items, prefs)
+    if (target && target.running) paused.delete(target)
+    if (failed) msg(tr('開けないファイルがあります'))
+  })
   window.mimi?.onCommand((cmd) => {
     if (cmd === 'group') group()
+    if (cmd === 'wake') {
+      sleep.check()
+      alarm.check()
+    }
+    if (cmd === 'alarm-stop') alarm.cancel()
+    if (cmd === 'sleep-cancel') sleep.cancel()
   })
   document.querySelector('header').inert = false
 }

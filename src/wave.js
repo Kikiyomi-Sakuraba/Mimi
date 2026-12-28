@@ -1,7 +1,9 @@
 import { tr } from './i18n.js'
 import { videoFile } from '../desktop/media.cjs'
 import { $, fmt } from './ui.js'
-const scriptURL = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }))
+import { waveCache } from './wave-cache.js'
+const completed = waveCache()
+let scriptURL
 const pending = []
 let active = null
 function pump() {
@@ -15,6 +17,13 @@ function pump() {
     }
   }
   try {
+    // A different pane may have just finished this file while the job waited.
+    const data = completed.get(job.track)
+    if (data) {
+      job.notify(data)
+      return done()
+    }
+    scriptURL ??= URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }))
     job.worker = new Worker(scriptURL)
     job.worker.onmessage = ({ data }) => {
       job.notify(data)
@@ -24,14 +33,15 @@ function pump() {
       job.notify({ error: e.message })
       done()
     }
-    job.worker.postMessage(job.input)
+    const { file, url } = job.track
+    job.worker.postMessage({ file, url, seconds: job.seconds })
   } catch (e) {
     job.notify({ error: e.message })
     done()
   }
 }
-function analyze(input, notify) {
-  const job = { input, notify }
+function analyze(track, seconds, notify) {
+  const job = { track, seconds, notify }
   pending.push(job)
   pump()
   return () => {
@@ -52,25 +62,27 @@ export function setupWave(root, audio, info, noAudio, jump, mark) {
   let cancel,
     renderKey = '',
     revision = 0,
-    track = null
+    lastPosition,
+    track = null,
+    wave
   function clear() {
     cancel?.()
     cancel = undefined
     track = null
+    wave = undefined
     revision++
     note.textContent = ''
     tip.hidden = true
   }
-  function start(t) {
+  function start(t, generated) {
     clear()
     track = t
-    if (t.wave?.done) {
-      info(t.wave)
-      return
-    }
+    wave = generated || completed.get(t)
+    if (wave) return info(wave)
     note.textContent = tr('波形を解析中')
-    cancel = analyze({ file: t.file, url: t.url, seconds: audio.duration }, (data) => {
+    cancel = analyze(t, audio.duration, (data) => {
       if (t !== track) return
+      if (data.done || data.error) cancel = undefined
       if (data.error === 'no-audio' && videoFile(t.name) && !audio.audioTracks) {
         noAudio(t)
         return
@@ -79,7 +91,8 @@ export function setupWave(root, audio, info, noAudio, jump, mark) {
         note.textContent = tr('波形なし ・ シーク可能')
         console.warn('Waveform unavailable', data.error)
       } else {
-        t.wave = data
+        wave = data
+        if (data.done) completed.put(t, data)
         info(data)
         note.textContent = data.done ? '' : tr('波形') + ' ' + Math.floor(100 * data.fraction) + '%'
       }
@@ -95,18 +108,28 @@ export function setupWave(root, audio, info, noAudio, jump, mark) {
       at = valid ? audio.currentTime / d : 0
     const light = document.documentElement.dataset.mode === 'light'
     const waveColor = getComputedStyle(root).getPropertyValue('--a').trim()
-    const key = [w, h, d, light, waveColor, revision, Math.floor(at * w)].join('/')
-    head.style.left = 19 + at * (w - 25) + 'px'
-    head.hidden = !valid
-    root.setAttribute('aria-valuemax', valid ? Math.ceil(d) : 0)
-    root.setAttribute('aria-valuenow', Math.floor(audio.currentTime || 0))
+    const ratio = Math.max(1, Math.min(2, window.devicePixelRatio))
+    const key = [w, h, ratio, d, light, waveColor, revision, Math.floor(at * w)].join('/')
+    const position = 19 + at * (w - 25)
+    if (position !== lastPosition) {
+      head.style.left = position + 'px'
+      lastPosition = position
+    }
+    if (head.hidden !== !valid) head.hidden = !valid
+    const max = String(valid ? Math.ceil(d) : 0)
+    const now = String(Math.floor(audio.currentTime || 0))
+    if (root.getAttribute('aria-valuemax') !== max) root.setAttribute('aria-valuemax', max)
+    if (root.getAttribute('aria-valuenow') !== now) root.setAttribute('aria-valuenow', now)
     if (key === renderKey) return
     renderKey = key
-    const ratio = Math.max(1, Math.min(2, window.devicePixelRatio))
-    canvas.width = Math.round(w * ratio)
-    canvas.height = Math.round(h * ratio)
+    // Setting the dimensions, even to the same values, resets the backing store.
+    const width = Math.round(w * ratio)
+    const height = Math.round(h * ratio)
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
     const c = canvas.getContext('2d')
-    c.scale(ratio, ratio)
+    c.setTransform(ratio, 0, 0, ratio, 0, 0)
+    c.clearRect(0, 0, width / ratio, height / ratio)
     c.font = '10px Consolas, monospace'
     const n = Math.max(3, Math.floor(w / (d >= 3600 ? 86 : 68)))
     const left = 19,
@@ -130,13 +153,13 @@ export function setupWave(root, audio, info, noAudio, jump, mark) {
       c.textAlign = 'left'
       c.fillText('LR'[k], 6, y + 3)
 
-      const r = track?.wave?.peaks[k]
+      const r = wave?.peaks[k]
       if (!r) continue
       for (let x = 0; x < span; x++) {
         let m = 0
         for (let j = Math.floor((x * r.length) / span); j < ((x + 1) * r.length) / span; j++)
           m = Math.max(m, r[j] || 0)
-        const amp = Math.pow(m / track.wave.scale, 0.78) * (h - 20) * 0.23
+        const amp = Math.pow(m / wave.scale, 0.78) * (h - 20) * 0.23
         c.fillStyle = waveColor
         c.globalAlpha = x < at * span ? 1 : 0.58
         c.fillRect(left + x, y - amp, 1, amp * 2)

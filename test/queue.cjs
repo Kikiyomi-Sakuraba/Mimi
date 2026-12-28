@@ -110,6 +110,12 @@ app.on('web-contents-created', (_, c) => {
       )
       await input('#endAt', '2')
       await click('form .duplicate')
+      await click('#settings')
+      await click('[data-tab=audio]')
+      await js('document.querySelector("#urlStart").scrollIntoView({ block: "center" })')
+      await click('#urlStart')
+      assert(await js('document.querySelector("#urlStart").checked'))
+      await click('dialog .x')
       await click('.webAdd')
       await input(
         'textarea',
@@ -126,7 +132,7 @@ app.on('web-contents-created', (_, c) => {
       await click('#fadeOut')
       await click('form .primary')
       await js(
-        `const rows=document.querySelectorAll("article:first-child .row");const dt=new DataTransfer();rows[2].dispatchEvent(new DragEvent("dragstart",{dataTransfer:dt}));rows[1].dispatchEvent(new DragEvent("drop",{dataTransfer:dt,bubbles:true}))`,
+        `const rows=document.querySelectorAll("article:first-child .row");const dt=new DataTransfer();rows[2].dispatchEvent(new DragEvent("dragstart",{dataTransfer:dt,bubbles:true}));rows[1].dispatchEvent(new DragEvent("drop",{dataTransfer:dt,bubbles:true}))`,
       )
       await js('window.mimiSaveForExit()')
       await reload()
@@ -145,6 +151,7 @@ app.on('web-contents-created', (_, c) => {
       await until('!!document.querySelector("#firefox input[readonly]")')
       const code = await js('document.querySelector("#firefox input[readonly]").value')
       const [port, key] = code.split('-')
+      const timerVolumes = []
       if (process.env.MIMI_FF_TEST) {
         await js('window.mimi.onRemote(m=>console.log(JSON.stringify(m)))')
         fs.writeFileSync(process.env.MIMI_FF_TEST, code)
@@ -176,6 +183,7 @@ app.on('web-contents-created', (_, c) => {
             reply(process.env.MIMI_FF_BLOCKED ? 'blocked' : 'playing')
           }
           if (m.op === 'volume' && process.env.MIMI_FF_BLOCKED) assert.fail('mini changed volume')
+          if (m.op === 'volume') timerVolumes.push(m.volume)
           if (m.op === 'pause') reply('paused')
           if (m.op === 'seek') reply('paused', m.time)
           if (m.op === 'play') {
@@ -224,7 +232,31 @@ app.on('web-contents-created', (_, c) => {
         assert(await js('!!document.querySelector(".webSource .row.sel .fileIcon img.loaded")'))
         console.log('POSTER loaded in title and queue')
       }
-      await click('.play')
+      if (!process.env.MIMI_FF_TEST) {
+        // A local pane and a mock Companion tab should fade and stop together.
+        await js(`document.querySelectorAll("article .play")[1].click()
+          window.realNow=Date.now
+          window.now=Date.now()
+          Date.now=()=>window.now
+          document.querySelector("#sleep").click()
+          document.querySelector(".sleepEditPreset").click()
+          document.querySelector("#sleepMinutes").value=1
+          document.querySelector("#sleepEditor .primary").click()
+          document.querySelector("#sleepSetup .primary").click()
+          window.now+=45000
+          window.dispatchEvent(new Event("focus"))`)
+        await until('!players[1].a.paused')
+        await wait(300)
+        assert(timerVolumes.includes(0.26))
+        await js(`window.now+=15000
+          window.dispatchEvent(new Event("focus"))
+          Date.now=window.realNow;void 0`)
+        await until('players[1].a.paused')
+        await wait(300)
+        assert.deepEqual(timerVolumes.slice(-2), [0, 0.52])
+        assert.equal(await js('document.querySelector("#sleep span").textContent'), '')
+        console.log('PASS sleep timer with simultaneous browser and local playback')
+      } else await click('.play')
       await until('document.querySelector(".webPanel b").textContent==="一時停止"')
       await js(`const bar=document.querySelector('.webPanel input');bar.value=9;bar.oninput()`)
       await until('document.querySelector(".clock").textContent.startsWith("0:09")')

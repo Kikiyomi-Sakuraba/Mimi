@@ -5,7 +5,10 @@ const key = 'mimi.prefs.v1',
   prefix = 'mimi.eq.v1'
 const defaults = {
   theme: 'system',
+  openTarget: 'first',
+  openMode: 'play',
   webWindow: true,
+  urlStart: false,
   language: 'system',
   localArt: true,
   videoArt: true,
@@ -24,6 +27,11 @@ let eq = {},
   last = '',
   active = false
 export const dataDirectory = () => dir
+export let portable = false
+export function copyRepairEQ(copies) {
+  for (const [key, value] of Object.entries(copies || {}))
+    if (key.startsWith(prefix + '/file/') && typeof value === 'string') eq[key] ??= value
+}
 export function readEQ(id, fallback) {
   try {
     return JSON.parse(eq[prefix + id]) ?? fallback
@@ -106,13 +114,19 @@ async function writeSession(session) {
 export async function startup() {
   let state = null,
     warning = ''
-  try {
-    for (const k of Object.keys(localStorage))
-      if (k.startsWith(prefix + '/')) eq[k] = localStorage.getItem(k)
-  } catch {}
+  if (native) {
+    const storage = await native.storage()
+    dir = storage.dir
+    portable = storage.portable
+  }
+  if (!portable) {
+    try {
+      for (const k of Object.keys(localStorage))
+        if (k.startsWith(prefix + '/')) eq[k] = localStorage.getItem(k)
+    } catch {}
+  }
   if (native) {
     const data = await native.start(eq)
-    dir = data.dir
     eq = data.eq || {}
     Object.assign(prefs, data.prefs)
     state = data.session

@@ -32,6 +32,53 @@ MIMI_FIXTURES=/tmp/mimi-fixtures electron --ozone-platform=headless --disable-gp
 
 ブラウザー試験ではPlaywrightがテスト用URLに対してビルドした単体HTMLの内容を直接返します。Electron試験ではファイル選択ダイアログの戻り値を置き換え、さらにドラッグイベントを経由した受け渡しも確認します。合成音の再生位置、実際に処理したサンプル値、波形、設定復元を検査します。Windows固有のウィンドウ表示やオーディオドライバーの試験とは分けて扱ってください。
 
+## 1.0.0 の配布と確認
+
+npm run win は dist に Windows x64 新規版・上書き更新版・Chrome 手動導入用の3つの ZIP を作成します。chrome 配下のマニフェストが Chrome 版のバージョンを決めます。手動導入用 ZIP は展開後に chrome フォルダーを読み込む構成です。ストア提出用ではありません。
+
+Windows 新規版は Electron の言語パックのうち en-US、en-GB、ja、ko、zh-CN、zh-TW を含みます。Mimi が未対応の言語では英語にフォールバックします。ソース、拡張機能フォルダー、portable.ini と利用者の Data は同梱しません。更新版は同じ Electron 45.8.2 を使う 0.9.7 に対して検証します。更新版で既存の不要ファイルを消す処理はありません。
+
+以下の Electron テストも一時プロファイルを使います。session.cjs は同じ一時ディレクトリを環境変数 MIMI_TEST_PROFILE に指定して2回実行すると再起動を確認できます。テスト用音源は「追加テスト」の手順で準備してください。
+
+```sh
+export MIMI_FIXTURES=/tmp/mimi-fixtures
+for test in first portable wave setup about media; do
+  electron --lang=ja --ozone-platform=headless --disable-gpu test/$test.cjs || exit 1
+done
+python test/packages.py dist
+```
+
+第2引数に旧版のフルZIPを追加すると、新規版すべてのファイルが旧版＋更新ZIPと一致することも検査します。提出前は Windows で実際に起動し、出力機器の切り替えと、インストール済みの拡張機能との接続も確認してください。
+
+## 0.9.7 の操作テスト
+
+ビルド後に日本語環境で実行します。ショートカットの対象ペインと入力中の抑止、ヘルプ、リンク先、拡張機能の導入案内、目覚ましの候補と音量変化を確認します。リンク先はテスト内で照合し、外部サイトを開きません。
+
+```sh
+for test in shortcuts help about setup alarm; do
+  electron --lang=ja --ozone-platform=headless --disable-gpu test/$test.cjs || exit 1
+done
+```
+
+## 0.9.6 の操作テスト
+
+ビルド後に以下を実行します。目覚ましは一時ファイルと模擬時計を使い、試聴、音量上限、参照切れ時の内蔵音、再通知、再起動を確認します。修復は一時フォルダーだけを使います。
+
+```sh
+electron --ozone-platform=headless --disable-gpu test/alarm.cjs
+electron --ozone-platform=headless --disable-gpu test/repair.cjs
+```
+
+## 0.9.5 の操作テスト
+
+ビルド後、以下の各テストを個別に実行します。タイマーの試験では模擬時計と復帰通知を使い、終了と再開を確認します。
+
+```sh
+electron --ozone-platform=headless --disable-gpu test/sleep.cjs
+electron --ozone-platform=headless --disable-gpu test/queue-menu.cjs
+electron --ozone-platform=headless --disable-gpu test/help.cjs
+```
+
 ## 0.3.2 の配布と追加試験
 
 `windows.py` は実行環境を含むフル版と、旧版の実行ファイルの隣に上書きする更新版を出力します。更新版だけを作る場合は `MIMI_UPDATE_ONLY=1 python windows.py` を使えます。Electron用の `dist/ws.cjs` はビルド時にws 8.23.4をまとめたものです。MITライセンスは `dist/NOTICE.txt` に含まれます。

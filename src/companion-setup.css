@@ -1,0 +1,129 @@
+#firefox {
+  padding: 14px 0 0;
+  counter-reset: step;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#firefox .companionHeading {
+  display: flex;
+  align-items: center;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+}
+#firefox .companionHeading h4 {
+  margin: 0;
+}
+#firefox .companionHeading small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 4px 9px;
+  background: var(--field);
+}
+#firefox .companionHeading small::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  flex: none;
+  background: var(--dim);
+}
+#firefox[data-connection='ready'] .companionHeading small::before {
+  background: #48bf98;
+}
+#firefox:is([data-connection='waiting'], [data-connection='reconnecting'])
+  .companionHeading
+  small::before {
+  background: var(--a);
+}
+#firefox .companionStep {
+  margin-top: 14px;
+}
+#firefox .companionStep > b {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#firefox .companionStep > b::before {
+  counter-increment: step;
+  content: counter(step);
+  background: var(--wash);
+  color: var(--a);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  flex: none;
+}
+#firefox .companionStores,
+#firefox .companionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 0;
+}
+#firefox .companionLink {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  gap: 8px;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  font-size: 13px;
+}
+#firefox .companionLink:hover,
+#firefox .companionLink:focus-visible {
+  color: var(--a);
+  border-color: var(--a);
+  outline: none;
+}
+#firefox .companionLink span {
+  color: var(--a);
+  font-size: 15px;
+}
+#firefox .companionCode {
+  flex: 1 1 285px;
+  min-width: 0;
+}
+#firefox .companionActions button {
+  max-width: 100%;
+  white-space: normal;
+  padding: 8px 13px;
+}
+#firefox .companionGuide {
+  font-size: 12px;
+  padding: 5px 0;
+}
+#firefox .companionGuide svg {
+  width: 15px;
+  height: 15px;
+}
+#firefox .autoplayHelp b {
+  color: var(--a);
+}
+#firefox .prefRow {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+
+#firefox .dim .companionLink {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  color: var(--a);
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#firefox .dim .companionLink span {
+  margin-inline-start: 3px;
+}

@@ -1,4 +1,5 @@
 import { tr } from './i18n.js'
+import { peakBins } from './wave-cache.js'
 export const titles = [
   tr('夜の雨音'),
   tr('遠くの波音'),
@@ -61,7 +62,25 @@ export function art(i) {
   return s + '</svg>'
 }
 
+// Active panes share one URL per demo. Neither the queue nor its edit history
+// retains generated WAVs after the last pane switches to another track.
+const active = new Map()
 export function demo(i) {
+  if (!active.has(i)) active.set(i, render(i))
+  const item = active.get(i)
+  item.users++
+  return {
+    url: item.url,
+    wave: item.wave,
+    release() {
+      if (--item.users > 0) return
+      URL.revokeObjectURL(item.url)
+      active.delete(i)
+    },
+  }
+}
+
+function render(i) {
   let rate = 16000,
     n = rate * (36 + i * 4),
     buf = new ArrayBuffer(44 + n * 4),
@@ -87,17 +106,23 @@ export function demo(i) {
     [34, 16],
   ])
     v.setUint16(p, x, true)
+  // Keep the generator state as a signed int32. Only its normalized output needs an unsigned value.
   let seed = i + 47,
-    rand = () => (seed = Math.imul(seed, 16807) >>> 0) / 2147483648 - 1,
+    rand = () => ((seed = Math.imul(seed, 16807)) >>> 0) / 2147483648 - 1,
     sin = Math.sin
+  // Accumulate the display peaks directly from PCM instead of starting a
+  // decoder and waveform worker for audio that was just synthesized here.
+  const peaks = [new Float32Array(peakBins), new Float32Array(peakBins)]
+  const f = [0.43, 0.07, 0.18, 0.12, 0.025, 0.28, 0.042, 0.01][i]
+  const gain = Math.sqrt(f)
+  let scale = 1e-6
   for (let k = 0; k < 2; k++) {
     let low = 0,
       hit = 0,
       e = 0
     for (let j = 0; j < n; j++) {
       let t = j / rate,
-        r = rand(),
-        f = [0.43, 0.07, 0.18, 0.12, 0.025, 0.28, 0.042, 0.01][i]
+        r = rand()
       low += f * (r - low)
       if (rand() > 0.9993) hit = rand()
       hit *= 0.992
@@ -106,10 +131,19 @@ export function demo(i) {
           (0.59 + 0.29 * sin(t * (0.64 + i * 0.07) + k * 0.6) + 0.12 * sin(t * 2.7 + i)) *
           (0.78 + 0.22 * sin(t * 0.39 + k)) *
           Math.min(1, (n - j) / 4000, j / 3000)
-      let y = (low * 0.16) / Math.sqrt(f) + hit * (i == 2 ? r * 0.68 : i == 5 ? sin(t * 3200) * 0.24 : 0)
+      let y = (low * 0.16) / gain + hit * (i == 2 ? r * 0.68 : i == 5 ? sin(t * 3200) * 0.24 : 0)
       if (i == 7) y += 0.12 * sin(t * 690) + 0.09 * sin(t * (1036 + k))
-      v.setInt16(44 + j * 4 + k * 2, Math.max(-1, Math.min(1, e * y)) * 32000, true)
+      const pcm = Math.trunc(Math.max(-1, Math.min(1, e * y)) * 32000)
+      v.setInt16(44 + j * 4 + k * 2, pcm, true)
+      const bin = Math.floor((j * peakBins) / n)
+      const amplitude = Math.abs(pcm) / 32768
+      if (amplitude > peaks[k][bin]) peaks[k][bin] = amplitude
+      if (amplitude > scale) scale = amplitude
     }
   }
-  return new Blob([buf], { type: 'audio/wav' })
+  return {
+    url: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })),
+    wave: { peaks, rate, scale, channels: 2, done: true },
+    users: 0,
+  }
 }

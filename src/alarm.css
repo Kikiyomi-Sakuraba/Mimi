@@ -1,0 +1,272 @@
+#alarm,
+.miniRoot .miniAlarm {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  padding: 7px;
+  gap: 5px;
+}
+#alarm.timed,
+.miniRoot .miniAlarm,
+.alarmSettings [aria-pressed='true'],
+.alarmBadge {
+  color: var(--a);
+  background: var(--wash);
+}
+#alarm span:empty {
+  display: none;
+}
+.miniRoot:has(> .miniAlarm:not([hidden])) {
+  padding-right: calc(var(--tools) + 22px);
+}
+.miniRoot:has(> .miniAlarm:not([hidden])):has(> .miniSleep:not([hidden])) {
+  padding-right: calc(var(--tools) + 44px);
+}
+.miniRoot .miniAlarm {
+  position: absolute;
+  right: var(--tools);
+  top: 0;
+  width: 22px;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  app-region: no-drag;
+}
+.miniRoot:has(> .miniAlarm:not([hidden])) .miniSleep {
+  right: calc(var(--tools) + 22px);
+}
+@media (max-width: 1200px) {
+  header #mini span {
+    display: none;
+  }
+  header .master {
+    gap: 5px;
+  }
+}
+@media (min-width: 676px) and (max-width: 1040px) {
+  header #all span,
+  header #sets span {
+    display: none;
+  }
+  header .master input {
+    width: 70px;
+  }
+  header strong {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (min-width: 676px) and (max-width: 760px) {
+  header #alarm span {
+    display: none;
+  }
+  header .master {
+    margin-left: 0;
+    padding-left: 5px;
+  }
+}
+@media (max-width: 480px) {
+  header #all span {
+    display: none;
+  }
+}
+dialog.alarmSettings {
+  width: min(452px, calc(100vw - 20px));
+}
+.alarmSettings form {
+  display: grid;
+  gap: 12px;
+}
+.alarmModes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--field);
+  border-radius: 10px;
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+.alarmModes button {
+  padding: 8px 4px;
+}
+.alarmSettings [aria-pressed='true'] {
+  font-weight: 600;
+}
+.alarmSettings .sleepHelp {
+  margin-bottom: 0;
+}
+.alarmSettings .sleepLine {
+  padding: 0;
+}
+#alarmEditor {
+  margin-top: 14px;
+}
+#alarmRange {
+  width: 100%;
+  min-width: 0;
+}
+#alarmTime {
+  grid-column: span 2;
+  background: var(--field);
+  border: 1px solid var(--rail);
+  border-radius: 7px;
+  color: inherit;
+  width: 100%;
+  padding: 7px 5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.alarmSource,
+.alarmLevel,
+.alarmButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.alarmLevel input {
+  flex: 1;
+  min-width: 0;
+}
+.alarmSource {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.alarmSource .pickAlarm {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.pickAlarm span {
+  display: block;
+  text-align: left;
+}
+.alarmSettings .boxed,
+.alarmButtons button {
+  font-size: 13px;
+  padding: 8px 10px;
+  gap: 6px;
+}
+.alarmSettings button svg {
+  width: 16px;
+  height: 16px;
+}
+.alarmLevel output {
+  font-variant-numeric: tabular-nums;
+  min-width: 38px;
+  text-align: right;
+}
+.alarmLevel .loud {
+  color: var(--hot);
+}
+.alarmAdvice,
+.alarmButtons small {
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.alarmAdvice div + div {
+  margin-top: 4px;
+}
+.alarmAdvice .alarmMessage {
+  color: var(--a);
+}
+.alarmButtons {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  justify-content: space-between;
+}
+.alarmButtons > div {
+  flex: 1;
+}
+.alarmDue {
+  display: block;
+  font-size: 17px;
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+}
+.alarmButtons button {
+  min-width: 78px;
+  white-space: normal;
+}
+.alarmButtons button.primary {
+  min-width: 98px;
+}
+dialog.alarmRing {
+  text-align: center;
+  width: min(390px, 95vw);
+}
+.alarmRing .alarmBadge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin: 6px auto 10px;
+  display: grid;
+  place-items: center;
+}
+.alarmBadge svg {
+  height: 29px;
+  width: 29px;
+}
+.alarmRing h3 {
+  font-size: 15px;
+  color: var(--dim);
+}
+.alarmLarge {
+  font-size: 42px;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+.alarmRing .alarmMessage {
+  margin: 5px auto 20px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 455px) {
+  .alarmSettings .alarmButtons button {
+    min-width: 0;
+    max-width: 35%;
+  }
+  .alarmSettings .alarmButtons b {
+    font-size: 14px;
+  }
+}
+@media (min-width: 676px) and (max-width: 780px) {
+  header {
+    flex-wrap: nowrap;
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  header .master {
+    gap: 3px;
+  }
+  header .master label {
+    gap: 5px;
+  }
+  header .master input {
+    width: 50px;
+  }
+  header nav button {
+    padding: 5px;
+    gap: 4px;
+  }
+}
+@media (min-width: 1201px) {
+  header .master #alarm {
+    margin-left: -10px;
+  }
+}
+.alarmActive {
+  margin-bottom: 10px;
+  color: var(--a);
+  font-weight: 600;
+  background: var(--wash);
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.alarmSettings {
+  scrollbar-width: thin;
+}
+.alarmSettings .pickAlarm:hover {
+  border-color: var(--a);
+}

@@ -1,5 +1,6 @@
 const { tr } = require('./i18n.cjs')
 const { app, BaseWindow, WebContentsView, screen, Menu, Tray, nativeTheme, dialog } = require('electron')
+const { powerMonitor } = require('electron')
 const path = require('node:path')
 const { WidthMemory, placement } = require('./width.cjs')
 const icon = path.join(__dirname, 'mimi.png')
@@ -38,16 +39,90 @@ function createWindows(profile) {
     exitAllowed = false,
     trayEnabled = false
   const fit = () => {
-    if (current.isDestroyed()) return
+    if (current.isDestroyed() || current.isMinimized() || wc.isDestroyed()) return
     const [width, height] = current.getContentSize()
-    view.setBounds({ x: 0, y: 0, width: Math.max(1, width), height: Math.max(1, height) })
+    // Windows can report a collapsed client area before the minimize event.
+    if (width <= 1 || height <= 1) return
+    view.setBounds({ x: 0, y: 0, width, height })
   }
+  // Rebuild the native menu only while in the tray and at minute boundaries.
+  let deadline = 0
+  let alarmTime = 0,
+    ringing = false
+  let trayTick
+  function refreshTray() {
+    clearTimeout(trayTick)
+    if (!tray || tray.isDestroyed() || wc.isDestroyed()) return
+    const ms = deadline - Date.now()
+    const timerItems = []
+    let hint = 'Mimi'
+    if (ms > 0) {
+      const remaining = tr('残り時間') + ' ' + Math.ceil(ms / 60000) + ' ' + tr('分')
+      hint += ' · ' + remaining
+      timerItems.push(
+        { type: 'separator' },
+        { label: tr('スリープタイマー') + ' · ' + remaining, enabled: false },
+        { label: tr('タイマーを解除'), click: () => wc.send('mimi-command', 'sleep-cancel') },
+      )
+      trayTick = setTimeout(refreshTray, ((ms - 1) % 60000) + 1)
+    }
+    if (alarmTime) {
+      const when = new Date(alarmTime)
+      const time = [when.getHours(), when.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':')
+      const name = tr('目覚まし') + ' · ' + time
+      hint += ' · ' + name
+      timerItems.push(
+        { type: 'separator' },
+        { label: name, enabled: false },
+        {
+          label: ringing ? tr('目覚ましを止める') : tr('目覚ましを解除'),
+          click: () => wc.send('mimi-command', 'alarm-stop'),
+        },
+      )
+    }
+    tray.setToolTip(hint)
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: tr('Mimi を表示'), click: reveal },
+        { label: tr('一括再生・一時停止'), click: () => wc.send('mimi-command', 'group') },
+        ...timerItems,
+        { type: 'separator' },
+        { label: tr('終了する'), click: quit },
+      ]),
+    )
+  }
+  function sleepDeadline(value) {
+    if (!Number.isSafeInteger(value) || value < 0) return
+    deadline = value
+    refreshTray()
+  }
+  function alarmState(value, active) {
+    if (!Number.isSafeInteger(value) || value < 0 || value > 8640000000000000) return
+    alarmTime = value
+    ringing = active === true
+    if (ringing) reveal()
+    else refreshTray()
+  }
+  function wake() {
+    if (!wc.isDestroyed()) wc.send('mimi-command', 'wake')
+    refreshTray()
+  }
+  powerMonitor.on('resume', wake)
+  wc.once('destroyed', () => {
+    clearTimeout(trayTick)
+    powerMonitor.removeListener('resume', wake)
+  })
+  wc.on('did-start-loading', () => {
+    sleepDeadline(0)
+    alarmState(0, false)
+  })
   function reveal() {
     if (current.isMinimized()) current.restore()
     current.show()
     fit()
     current.focus()
     wc.focus()
+    clearTimeout(trayTick)
     tray?.destroy()
     tray = null
   }
@@ -56,15 +131,7 @@ function createWindows(profile) {
     try {
       if (!tray) {
         tray = new Tray(icon)
-        tray.setToolTip('Mimi')
-        tray.setContextMenu(
-          Menu.buildFromTemplate([
-            { label: tr('Mimi を表示'), click: reveal },
-            { label: tr('一括再生・一時停止'), click: () => wc.send('mimi-command', 'group') },
-            { type: 'separator' },
-            { label: tr('終了する'), click: quit },
-          ]),
-        )
+        refreshTray()
         tray.on('click', reveal)
       }
       normal.hide()
@@ -122,6 +189,23 @@ function createWindows(profile) {
     w.on('resize', () => {
       if (w === current) fit()
     })
+    let retry
+    function recover() {
+      if (w !== current || w.isDestroyed() || w.isMinimized() || wc.isDestroyed()) return
+      fit()
+      wc.invalidate()
+    }
+    function restored() {
+      if (w !== current) return
+      recover()
+      // The final client size can arrive after restore without another resize.
+      clearTimeout(retry)
+      retry = setTimeout(recover, 120)
+    }
+    w.on('restore', restored)
+    w.on('show', restored)
+    w.on('focus', recover)
+    w.once('closed', () => clearTimeout(retry))
     w.on('close', (e) => {
       if (!exitAllowed) {
         e.preventDefault()
@@ -205,6 +289,8 @@ function createWindows(profile) {
     mini,
     layout,
     widthState,
+    sleepDeadline,
+    alarmState,
     quit,
     reveal,
     owner: () => current,

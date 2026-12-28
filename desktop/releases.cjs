@@ -2,6 +2,8 @@ const repo = 'https://github.com/Kikiyomi-Sakuraba/Mimi'
 const site = 'https://kikiyomi-sakuraba.github.io/Mimi/'
 const links = {
   repo,
+  firefox: 'https://addons.mozilla.org/firefox/addon/mimi-companion/',
+  chrome: 'https://chromewebstore.google.com/detail/mimi-companion/mmhfmoblkiahndlcaedelicofjcpdlbn',
   site,
   issues: repo + '/issues',
   releases: repo + '/releases',

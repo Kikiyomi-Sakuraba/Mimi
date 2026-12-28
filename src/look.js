@@ -270,7 +270,8 @@ export const sizingUI =
  <option value="remember">${tr('ペイン数ごとに幅を記憶')}</option>
  </select>
  <p class="dim widthHelp"></p>`
-    : '') +
+    : '')
+export const miniUI =
   `<h4>${tr('ミニプレーヤー')}</h4>` +
   range('miniWidth', tr('横幅'), 380, 800, 'px', 10)
 export const lookUI = `
