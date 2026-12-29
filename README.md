@@ -1,6 +1,10 @@
-# Mimi
+# Mimi Classic
 
-[日本語](README.ja.md) · [Quick start & FAQ](https://kikiyomi-sakuraba.github.io/Mimi/en/) · [Windows releases](https://github.com/Kikiyomi-Sakuraba/Mimi/releases) · [Browser setup (日本語)](BROWSER.txt) · [Companion privacy](docs/privacy/index.html)
+This branch preserves the original Electron edition. It receives fixes for critical problems only. New development continues in Rust on [main](https://github.com/Kikiyomi-Sakuraba/Mimi). [Get the current Mimi](https://kikiyomi-sakuraba.github.io/Mimi/en/) · [Download Mimi Classic 1.0.0](https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0)
+
+The original guide follows. Inside the Classic app, the product name still appears as Mimi.
+
+[日本語](README.ja.md) · [Quick start & FAQ](https://kikiyomi-sakuraba.github.io/Mimi/en/) · [Windows releases](https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0) · [Browser setup (日本語)](BROWSER.txt) · [Companion privacy](docs/privacy/index.html)
 
 Mimi is a Windows player for ASMR and spoken audio. Play a voice track alongside rain or a fireplace. Each of the three panes has its own queue, volume, pan, stereo swap, mono switch and EQ. Save the combination as a set.
 

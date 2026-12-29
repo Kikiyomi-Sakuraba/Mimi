@@ -1,6 +1,12 @@
-# Mimi
+# Mimi Classic
 
-[English](README.md) · [導入ガイドとFAQ](https://kikiyomi-sakuraba.github.io/Mimi/) · [Windows版の配布](https://github.com/Kikiyomi-Sakuraba/Mimi/releases) · [操作ガイド](README.txt) · [ブラウザー連携](BROWSER.txt)
+Electron で開発した初期の Mimi を、このブランチに残しています。Classic は重大な問題の修正に限って保守します。新機能は [main](https://github.com/Kikiyomi-Sakuraba/Mimi) で Rust 版に追加します。
+
+[現在の Mimi を入手](https://kikiyomi-sakuraba.github.io/Mimi/) · [Mimi Classic 1.0.0 を入手](https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0)
+
+以下は当時のガイドです。配布済みの Classic のアプリ内では「Mimi」と表示されます。
+
+[English](README.md) · [導入ガイドとFAQ](https://kikiyomi-sakuraba.github.io/Mimi/) · [Windows版の配布](https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0) · [操作ガイド](README.txt) · [ブラウザー連携](BROWSER.txt)
 
 ASMRや音声作品を聴くためのWindows用プレーヤーです。声に雨音を重ねたり、片耳ずつ違う作品を流したりできます。最大3ペインでキュー、音量、パン、左右反転、モノラル、EQを個別に調整し、組み合わせをセットに保存できます。
 
