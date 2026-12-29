@@ -1,37 +1,214 @@
 # Mimi
 
-[日本語](README.ja.md) · [Quick start & FAQ](https://kikiyomi-sakuraba.github.io/Mimi/en/) · [Windows releases](https://github.com/Kikiyomi-Sakuraba/Mimi/releases) · [Browser setup (日本語)](BROWSER.txt) · [Companion privacy](docs/privacy/index.html)
+**[Windows x64 ポータブル版をダウンロード](https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/mimi-v1.0.0/Mimi-1.0.0-Portable-Windows-x64.zip)** · [試聴と使い方](https://kikiyomi-sakuraba.github.io/Mimi/) · [English](README.en.md) · [更新履歴](docs/CHANGELOG.md) · [プライバシー](docs/PRIVACY.md)
 
-Mimi is a Windows player for ASMR and spoken audio. Play a voice track alongside rain or a fireplace. Each of the three panes has its own queue, volume, pan, stereo swap, mono switch and EQ. Save the combination as a set.
+朗読に雨音や焚き火を重ねて聴ける、Windows 用の ASMR プレーヤーです。最大3つのペインで、キュー、音量、左右のバランス、EQ を別々に調整できます。気に入った組み合わせはセットとして保存できます。
 
-![Mimi playing two demo tracks](docs/player-en.png)
+Mimi 1.0.0 は Rust で書き直したポータブル版です。ローカル音源はアプリ単体で再生できます。動画サイトでの再生にはお使いのブラウザーと Mimi Companion を利用します。
 
-## Start listening
+![3つの独立したペインで再生](docs/player.png)
 
-Extract **Mimi-1.0.0-Windows-x64.zip** to a writable folder and run **Mimi.exe**. Keep the files together. The Windows executable is unsigned. Drop audio or video files into a pane. Mimi plays the audio and leaves your folders alone. Keep the Data folder when updating.
+## はじめに
 
-Click the moon for a sleep timer or the clock for a one-time alarm. Double-click a preset to edit it with a slider or keyboard. The alarm can use a clock time or a countdown. Its volume rises over 60 seconds by default. Adjust the fade or turn it off in the alarm dialog. Leave Mimi running. If the computer is asleep at the scheduled time, the alarm sounds on wake.
+1. Windows 版の ZIP を書き込み可能な新しいフォルダーに展開し、**Mimi.exe** を起動します。デモと目覚まし用の **demo** フォルダーを実行ファイルの隣に置いてください。インストールは不要です。実行ファイルにはコード署名がありません。
+2. 初回は「夜の雨音」と「深海のゆらぎ」の2ペインで停止しています。全体音量を低めにして、左上の一括再生を試せます。3列に増やすと「焚き火のそばで」が現れます。
+3. 目的のペインに音源をドロップするかキュー下部の「音声・動画・URL を追加」を押します。右端の矢印でフォルダーや動画 URL の追加方法を選べます。最初の追加でそのペインのデモだけを置き換え、以降は末尾に追加します。ファイルを離した位置で追加先を決め、複数ファイルは受け取った順に並べます。追加だけで再生は始まりません。
+4. 再生ボタン、ダブルクリック、Enter で再生します。朗読を10秒戻している間も右の環境音は続きます。環境音を個別に止め、一括停止して再開すると朗読だけ戻ります。
+5. 右上のミニプレーヤーアイコンまたは Ctrl+M で最前面のミニ表示に切り替えます。数字や曲名をつかんで移動し、音量の数字をクリックしてスライダーを開けます。Esc は音量操作を閉じ、もう一度押すと通常表示に戻ります。× はアプリを終了します。
 
-Use Settings → Data to check missing files and preview folder changes. Mimi backs up the affected data before applying a batch repair.
+![幅460、3ペインで高さ90のミニ表示](docs/mini.png)
 
-Right-click selected tracks to move, copy or remove them. Click **?** or press **F1** for shortcuts, mouse controls, support and licenses. Use **Ctrl+O** to add files to the last pane you used, **Ctrl+,** for Settings and **Ctrl+M** to toggle the mini player.
+### 以前の版から移るとき
 
-For YouTube, Niconico and Bilibili, pair the optional Mimi Companion extension in Settings → Browser. Enter the code in the extension on the same computer. Playback runs in the browser and remains subject to site access and autoplay settings. Local playback works without the extension.
+- **Mimi Native 0.x** を使っていた場合は、終了後に `NativeData` をバックアップし、新しい `Mimi.exe` の隣へコピーします。関連付けの候補に追加していた場合は、先に旧版から登録を解除し、新しい Mimi で登録し直してください。旧版の更新チェックではこの ZIP は表示されません。
+- **Mimi Classic** は初期の Electron 版です。新しい Mimi の「設定 → データ」から Classic のプレイリストとセットを取り込めます。詳細は[保存と取り込み](#保存と取り込み)にあります。Classic と実行ファイル名が同じなので、別々のフォルダーに展開してください。
 
-[Install for Firefox](https://addons.mozilla.org/firefox/addon/mimi-companion/) · [Check Chrome Web Store availability](https://chromewebstore.google.com/detail/mimi-companion/mmhfmoblkiahndlcaedelicofjcpdlbn). If the Chrome listing is unavailable, see [BROWSER.txt](BROWSER.txt) for manual setup with the separate **Mimi-Companion-0.6.1-Chrome.zip** download.
+## ファイルやフォルダーを追加する
 
-## Data and updates
+Windows 版ではキューの「音声・動画・URL を追加」から、ファイルとフォルダーを同じ画面で選べます。フォルダーをダブルクリックすると中に移動できます。
 
-Mimi defaults to `%APPDATA%\Mimi\Data`. To use the folder beside the executable, quit Mimi and create an empty `portable.ini` next to `Mimi.exe`. Check **Settings → Data** to see the active location. Copy your backed-up Data folder manually to bring existing settings along. Media files are referenced by path. Browser pairing and caches stay on the computer.
+| 追加したいもの | 選び方 |
+| --- | --- |
+| ファイルを1つ、または複数 | ファイルを選んで「開く」 |
+| 選んだフォルダーの中身 | フォルダーを選んで「選択フォルダーを追加」 |
+| ファイルとフォルダーの両方 | Ctrl を押しながら選んで「選択したファイルとフォルダーを追加」 |
+| 今開いているフォルダーの中身 | 選択を解除して「このフォルダーを追加」 |
 
-Check for updates from **Settings → ⓘ Mimi**. Quit the app and back up Data before updating. To upgrade from 0.9.7, extract the update ZIP over your existing installation. For a clean installation, extract the full ZIP in a new folder. Keep any unpacked Chrome extension in place until you have switched to another installation.
+フォルダー用のボタンが出ない場合は、キュー下部の[右端の矢印](docs/add.png)から「フォルダーを追加」を選べます。エクスプローラーから直接ドロップしても同じ範囲を取り込みます。
 
-## Build from source
+選んだフォルダーの直下から、さらに下の8階層までをバックグラウンドで調べます。各階層でファイルとフォルダーを名前順にたどり、対応する音源を追加します。読み取れないサブフォルダー、シンボリックリンクやジャンクションなどの再解析ポイントは飛ばします。インターネットショートカットや CSV・HTML は個別に選んでください。
 
-Use Node.js 24 and Python 3.11+ (available as python). Run npm ci, npm run build and npm test. Run npm run win to package Windows x64. See [build notes](BUILD.md) for Electron and integration tests.
+## 設定を探す
 
-## License and source
+歯車または **Ctrl+,** で開きます。オン・オフはつまみの位置、複数の選択肢は枠で選択中の項目が分かります。タブは Ctrl+Tab、逆方向は Ctrl+Shift+Tab。項目は Tab で選び、左右キーで選択肢やスライダーを調整できます。スライダーにはホイールも使えます。
 
-Mimi and the accompanying extension source are licensed under the Mozilla Public License 2.0. See LICENSE (Mimi-LICENSE.txt in Windows packages). Third-party components retain their own licenses.
+**設定 → 一般 → 言語** で、日本語・英語・中国語（簡体字）・中国語（繁体字）・韓国語から表示言語を選べます。初期設定の「システム」では Windows の表示言語に従い、対応していない言語の場合は英語で表示します。
 
-The **Mimi-1.0.0-source.zip** release includes the sources for Mimi and Companion 0.6.1.
+| 目的 | 開くタブ |
+| --- | --- |
+| 起動時に前回の続きに戻す、トレイにしまう、音の出力先やペイン変更時の幅を決める | [一般](docs/general.png) |
+| テーマや色、ジャケット、サムネイル、ヒント、ミニの幅を変える | [外観](docs/appearance.png) |
+| 背景画像を選んで位置やぼかしを調整する | [背景](docs/wall.png) |
+| 拡張機能を接続する、動画の開き方を変える | [ブラウザー](docs/browser.png) |
+| エクスプローラーから開いた音声の追加先や再生方法を決める | [ファイル](docs/files.png) |
+| 保存先を開く、移動した音源を探す、Classic のリストを移す | データ |
+| 更新を確認する、ライセンスや更新履歴を読む | [設定右下のバージョン表示](docs/about.png) |
+
+主な設定は選択すると反映します。出力機器と配色の編集画面では「適用」で確定します。**F1** で[操作ガイド](docs/help.png)を開き、Esc で編集していた画面に戻れます。
+
+### アクセントカラーを変える
+
+1. 「設定 → 外観」で[4つの色見本](docs/appearance.png)のどれかをクリックします。左から基本色、ペイン 1、2、3 の順です。編集画面内では色見本、上下キー、Tab で対象を切り替えられます。
+2. [外側の円](docs/colors.png)をドラッグして色相を選びます。内側の四角は右ほど鮮やかに、上ほど明るくなります。`#RRGGBB` 形式の入力やコピー、貼り付けもできます。
+3. 背景に見えるプレーヤーで配色を確認し、「適用」で保存します。キャンセルや Esc で元に戻ります。
+
+基本色は共通の操作ボタンに使います。ペイン 1 は「基本色を使う」、ペイン 2・3 は「おまかせ」にすると、基本色の変更に連動します。ペインの色を個別に編集すると、そのペインだけ「色を指定」に切り替わります。色見本とカラーコードは指定した色を示し、文字や波形は[ライト](docs/colors.png)・[ダーク](docs/colors-dark.png)に合わせて明るさを調整します。
+
+## バージョン・更新・ライセンス
+
+「設定」右下の **Mimi 1.0.0** を押すと、[バージョンとライセンス](docs/about.png)の画面に移ります。Windows 版は本体の MPL 2.0、第三者ライセンス、Rust 標準ライブラリ、MinGW-w64 の各文書をメモ帳で開きます。使い方、ブラウザー連携、更新履歴、プライバシーの説明もオフラインで読めます。配布 ZIP はフォルダーごと展開してください。
+
+- **更新を確認** を押すと GitHub から公開リリース一覧を取得します。公式リポジトリの `mimi-vX.Y.Z` と、同じバージョンの `Mimi-X.Y.Z-Portable-Windows-x64.zip` を確認します。Classic と拡張機能の更新は対象外です。
+- **起動時に更新を確認** と **試用版も更新候補に含める** は初期オフです。自動確認は前回の手動・自動確認から 24 時間以上経過した起動時のみ。更新があると歯車に印が付きます。ダウンロードと入れ替えは手動です。
+- 更新時はアプリを終了し、新しい ZIP を別フォルダーへ展開します。設定を残したい場合は、元の NativeData をバックアップして新しい実行ファイルの横にコピーします。関連付けを登録した場合は、下記の「削除・移動前」も確認してください。
+
+## エクスプローラーから開く
+
+「設定 → ファイル」を開きます。「候補に追加」を押すと、Windows の「プログラムから開く」に Mimi を登録します。音声形式が対象です。既定のアプリは変わりません。ダブルクリックで開くようにするには、Windows の「既定のアプリ」で形式ごとに選んでください。
+
+**初期状態ではペイン 1 の末尾に追加し、追加した先頭の曲から再生**します。同じ場所の Mimi が起動中ならそのウィンドウにまとめて渡します。停止中のデモ列は初回の追加で入れ替わります。ペインにドロップしたときは、これまでどおり離したペインに追加し、再生を始めません。
+
+| 設定 | 選択肢 |
+| --- | --- |
+| 追加先 | ペイン 1、最後に操作した列、空いている列。空きがなければペイン 1 |
+| 再生キュー | 追加して再生、末尾に追加、次に挿入、置換して再生。「次に挿入」は現在行の直後に挿入します |
+
+![Windows での開き方とキュー](docs/files.png)
+
+## Mimi Companion で動画を再生
+
+1. いつもの **Firefox 版または Chrome 版の拡張機能をそのまま使用**できます。Classic を使っている場合は終了してから切り替えてください。
+2. 「設定 → ブラウザー → 接続コードを発行」で「コピー」。ブラウザーの拡張機能を開き、3分以内に貼り付けて接続します。拡張機能で別のペアリングが有効な場合は、先に解除します。接続先は同時に1つです。Classic に戻す場合もペアリングを切り替えてください。コードは他の人に渡さないでください。
+3. キュー下部の矢印 →「動画 URL・リストを追加」、Ctrl+V、リンクのドロップ、インターネットショートカット（.url）で追加します。YouTube、ニコニコ動画、Bilibili の HTTPS 視聴ページに対応します。複数の URL は空白・改行で区切れます。
+4. 再生すると拡張機能が視聴ページを開きます。自動再生許可、ログイン、本編確認などが必要なときはブラウザーを表示してください。専用ウィンドウ、サムネイル、リンク内の開始時刻の利用を設定できます。シークや区間、左右操作はサイトや再生状態によって制約があります。ローカル EQ・出力先指定は動画には適用されません。
+
+### YouTube のプレイリストから一括追加する
+
+1. ブラウザーでプレイリストを開き、必要な動画が読み込まれるまでスクロールします。動画の一覧部分を選択し、Ctrl+C でコピーします。
+2. 追加先ペインのキュー下部で、[右端の矢印](docs/add.png) →「動画 URL・リストを追加」→「貼り付け」を押します。Ctrl+V でも読み込めます。
+3. [一覧と追加件数](docs/batch.png)を確認します。追加先は表示中のペインから選べます。「キューにある動画を除く」は初期オンです。「追加」または Enter で確定します。
+
+見えている動画のリンクを渡せれば、非公開のリストでも同じ操作ができます。リストの URL だけでは展開できません。ページによっては表示中の一部しかコピーできないため、件数が足りないときは範囲を分けて取り込んでください。YouTube のエクスポート CSV や、動画リンクを含む保存済み HTML も読み込めます。詳しくは [連携ガイド](docs/BROWSER.md) を参照してください。
+
+確認画面を省く場合は、選択範囲を直接ペインにドロップするか、ペインを選んで Ctrl+V を押します。1回の取り込みで同じ動画へのリンクが複数ある場合、サムネイルとタイトルを1件にまとめ、最初の出現順と開始位置を使います。すでにキューにある動画は直接追加でもう一度入ります。
+
+### 動画が自動で再生されないとき
+
+[ブロックされたペイン](docs/blocked.png)の **許可の方法** を押すと、接続中のブラウザーの手順が開きます。設定 → ブラウザー、または F1 → ブラウザーからも開けます。急ぐときは「Firefox を表示」「Chrome を表示」で対象タブに戻り、動画の再生を押してください。
+
+- [Firefox](docs/autoplay-firefox.png) では視聴ページで **Ctrl+I → サイト別設定 → 自動再生 → 音声と動画を許可**。必要なら標準設定のチェックを外します。ページ情報を閉じ、Ctrl+R で再読み込みします。YouTube の「次の動画の自動再生」とブラウザーのサイト別許可は別々です。
+- [Chrome](docs/autoplay-chrome.png) ではタブのミュートと「サイトの設定 → 音声」を確認します。許可後も動画を直接クリックする必要がある場合があります。
+
+拡張機能が許可を変更することはありません。Chrome ストアで見つからないときの手動導入や、接続の切り替えは [連携ガイド](docs/BROWSER.md) にまとめています。
+
+![既存の拡張機能を接続する画面](docs/browser.png)
+
+## 操作
+
+[3ペインの最小表示](docs/small.png)でもキューの操作アイコンとサムネイルを表示します。行の高さはスクロールの有無やウィンドウの高さにかかわらず一定です。サムネイルを使わないときは「設定 → 外観」で音源と動画を別々にオフにできます。[キューに続きがあるとき](docs/scroll.png)は、次の行が追加ボタンの手前で背景に溶け込みます。末尾では下端のフェードが消えます。ホイールか右端のスクロールバーで移動できます。ループなしでは戻り矢印だけが薄くなり、カーソルを合わせると進む矢印だけがペインの色になります。
+
+[再生時間](docs/hours.png)はペイン右上に固定され、[横に広げても](docs/hours-wide.png)行が移動しません。[波形](docs/wide.png)はペイン幅を使い、高さは最大185論理ピクセルです。再生操作、音量・パン、その下の左右反転・モノラル・EQ、[EQ の調整欄](docs/wide-eq.png)はそれぞれ最大幅500 pxで中央に並びます。
+
+| 操作したいこと | 方法 |
+| --- | --- |
+| まとめて再生・一時停止 | 背景にフォーカスを置き Space。一括停止時に再生中だったペインを記憶します。途中で隠したペインは再開対象から外れます |
+| ペインごとの再生 | 1・2・3 キー。再生位置、音量、パン、反復は各列で独立しています |
+| 次に流す音を選択 | 行を1クリック。再生中の音は続きます。Ctrl で追加選択、Shift や行番号のドラッグで範囲選択。Ctrl+A で全選択、Esc で解除 |
+| 移動・コピー | 曲名を同じ列か別の列にドラッグ。Ctrl を押しながら離すとコピー。右クリックか Shift+F10 で[メニュー](docs/menu.png)を開きます。移動・コピーにマウスを重ねるか、クリック・→ で子メニューを開きます |
+| 削除・取り消し | Delete で選択行、× でその行だけをキューから外します。元ファイルは残ります。Ctrl+Z で対応する編集を20操作まで戻せます。対象列の非表示時や、その後の編集によっては戻せません |
+| 曲送りと繰り返し | 前後ボタンは停止中も再生を開始。シャッフルは現在行の後ろを並べ替えます。反復はなし→単一→リストの順です |
+| 聴き直し | 波形をクリックまたはドラッグ。左右キーで5秒、丸矢印で10秒ずつ移動。Home・End で再生範囲の先頭・末尾へ移動。時刻クリックで残り時間と経過時間を切り替え、Shift 併用で全列に適用 |
+| 区間指定 | 波形上で Shift＋クリックが開始、Alt＋クリックが終了。行の鉛筆から表示名と範囲を編集し、同じ音源の別区間を複製できます |
+| 異なる耳で聴く | [パン](docs/pan.png)は中央を含む11段階。カーソルを合わせて現在値を確認し、ホイールで20%ずつ調整できます。ダブルクリックで中央に戻ります。左右反転とモノラルも選べます。表示波形は原音のままです |
+| 音量と EQ | 音量の数字やバーでホイールを使うと1ずつ、Shift を併用すると5ずつ調整。EQ は10帯域、±6 dB、0.5 dB 刻み。帯域のダブルクリックで 0 dB。プリセット名を押すと独自の値を全列共通で保存できます |
+| 追加とヘルプ | ボタンにカーソルを合わせるとヒントを表示します。Ctrl+O は通常表示の最後に操作したペインへ追加。F1 でオフラインの操作ガイドを表示します |
+
+範囲の入力は秒、分:秒、時:分:秒に対応します。終了欄を空にすると最後まで、半角の `-10` なら末尾の10秒前までです。[フェードインとフェードアウト](docs/fade.png)は各0で無効、0.1～300秒で有効です。スライダーは1秒未満の候補の後、10秒まで1秒刻み、30秒まで2秒刻み、60秒まで5秒刻みと調整幅が広がります。秒数を直接指定することもできます。合計が再生区間より長い場合は比例して短縮します。
+
+![10帯域の EQ](docs/eq.png)
+
+## 保存と取り込み
+
+- 各ペインの「再生キュー」の右側に、フォルダー、保存、ごみ箱のアイコンが並びます。[フォルダー](docs/playlist-hint.png)でプレイリストの一覧を開き、保存アイコンで今のキューを保存します。ごみ箱は確認後にそのペインのキューを空にします。「現在の EQ をリスト全体の設定として保存」は切り替え可能です。ファイルごとの EQ 記憶があれば優先します。一覧では名前で検索し、フォルダーごとに表示できます。
+- リストを開いたペインでは、次の保存時に元の名前とフォルダーが入ります。名前変更や移動後も追従します。キューの変更が元のリストに反映されるのは保存を確定したときです。
+- 右上の「セット」は上段の名前欄で保存し、その下の検索欄から探せます。表示中の複数ペインと各再生位置、音量、ループ、EQ などの組み合わせを保存します。呼び出しても全体音量と出力先は変わりません。
+- 「前回の状態を復元」は初期オンです。終了時の作業状態は非表示列も含めて自動保存します。次の起動では停止したまま復元し、一括ボタンで再開できます。
+- 「＋ フォルダー」から作成し、左のフォルダーに項目をドラッグすると移動できます。「編集」で名前や保存先を変更できます。セットとプレイリストは別々に分類し、空のフォルダーを削除できます。
+- 「設定 → データ → プレイリストとセットを取り込む」からClassic の `playlists.v1.json` を選びます。通常は `%APPDATA%\Mimi\Data`、Classic のポータブル時はその隣の `Data` にあります。同じ種類・フォルダー・名前の既存項目は残します。セットの空の中間列と動画 URL に対応します。オフライン印付き、ネットワーク共有、非対応の形式などを含む項目はリストまたはセット単位で除外します。Classic のセッション、設定、個別 EQ 記憶、接続情報は取り込みません。
+- 音源の移転後は「設定 → データ → 参照切れを確認・修正」を開き、移転前のフォルダーと移転先を選びます。配下の同じ相対パスで照合し、保存項目の修正や照合情報がない音源の扱いは個別に選べます。候補数を確認してから適用します。修正前のデータは `NativeData\Backups` に残します。音源自体は移動・変更しません。
+
+## ポータブル版の保存先と削除
+
+- 書き込みできるフォルダーに展開してください。**実行ファイルの隣の `NativeData\native.v1.json`** に保存します。`portable.ini` は不要です。既存のポータブル版から移る場合は、終了後に `NativeData` をバックアップして新しいフォルダーにコピーします。音源と背景はパスを記録します。
+- 初回に旧 Mimi Native の `%APPDATA%\Mimi-Native\Data\native.v1.json` が見つかった場合、引き継ぐか選択できます。元の保存先は変更しません。以前の `portable.ini` がある場合はそのフォルダーを独立して扱います。保存先が使用中・読み取り専用・破損の場合は書き込みを止めます。
+- **削除・移動前**に、候補登録を使った場合は「設定 → ファイル → 登録を解除」を押してください。既定にしていた場合は先に Windows で別のアプリを選択します。利用をやめるときは「ブラウザー → ペアリングを解除」で PC 側の接続情報も削除できます。接続情報は Windows のユーザーにひもづけて暗号化し、`%LOCALAPPDATA%\Mimi-Native\Companion\firefox-pair.v1` に保存します。拡張機能が未接続だった場合は拡張側でも解除してください。
+- アプリを終了し、必要なデータを退避してから展開フォルダーを削除します。音源をこの中に置いた場合は忘れずに移してください。旧 Mimi Native のデータやClassic の保存先は別に残ります。
+
+## 音声・スリープ・外観
+
+- WAV、FLAC、MP3、Ogg Vorbis、M4A（AAC）などに対応します。映像ファイルは対応する音声トラックを再生します。コンテナ、コーデック、シーク情報によっては読み込めない場合があります。Opus と DRM 付きファイルは未対応です。
+- 既定の出力先はシステム設定に従います。歯車から別の出力機器を選べます。使用中の出力先が切り替わったり切断されたりすると一時停止し、再接続を試みます。復旧通知は5秒で消えます。出力先を確認して再生を押してください。接続できないときはエラー表示を押して出力先を選び直せます。
+- 月と時計の時間ボタンはクリックで選択、ダブルクリック・F2・鉛筆ボタンで変更します。数字やスライダーで調整して「保存」します。スリープ、時刻指定、今からの時間に各5枠あります。**候補の保存だけでは予約は始まりません。**「開始」「セットする」「変更」で実際の期限を決めます。
+- 月のアイコンで1～720分のスリープを設定します。初期値は終了前30秒のフェード。スライダーと秒数入力で最長600秒まで指定できます。予約時間が短いときは予約時間が上限です。予約中は残り時間と終了予定を表示し、途中で解除、10分延長できます。
+- 時計のアイコンから時刻または経過分数で目覚ましを1件予約できます。[目覚まし音量](docs/alarm.png)は全体音量から独立し、初期値は20％。0％で画面通知のみ、最大150％で、100％を超える設定は試聴を含めて初回に確認します。音量と許可を保存します。フェードインは初期60秒、最大600秒です。8秒の試聴と5分のスヌーズに対応し、通常は10分後に自動停止します。長いフェードでは終了後の1分を確保するため、最大11分まで鳴ります。指定ファイルが読めない場合は同梱音を使います。**アプリ終了で予約は解除されます。PC を起こす機能はありません。** PC の復帰時に期限を過ぎていれば鳴動を試みます。
+- セットからの経過時間は目覚ましの設定画面と[鳴動中の画面](docs/elapsed.png)で確認できます。入眠までの時間とスヌーズを含みます。停止後もアプリを終了するか次にセットするまで前回の記録を表示します。
+- システム連動、ライト、ダークに対応します。[配色](docs/colors.png)は基本色から自動で選ぶか、各ペインを個別に指定できます。Windows では色の丸から色を選択できます。文字や波形は読みやすい明るさに調整します。
+- 壁紙は JPEG・PNG・WebP・BMP を1枚ドロップするか設定から選べます。画面を覆う・全体を収める・並べるの3方式に、中央・上下左右の位置指定、不透明度、ペインの透明度、ぼかし、ミニへの適用を組み合わせます。「全体表示」で確認し、クリックか Esc で戻ります。ジャケットは同じフォルダーの cover.jpg、cover.png、cover.jpeg、cover.webp、cover.bmp を探します。
+- ミニの幅は380～800。列数変更時の幅の扱いは窓幅維持、列幅維持、列数別に記憶から選べます。Windows の通知領域への最小化は初期オフです。
+
+## 対応範囲
+
+[移植状況と確認項目](docs/parity.md) と [メモリ測定](BENCHMARK.md) を参照してください。プレーヤー、設定、操作ガイドは[5言語に対応](#設定を探す)しています。更新ファイルの自動インストール、Classic との完全なデータ互換は未対応です。再生の内部処理は異なり、音質の一致やギャップレス動作を保証していません。
+
+## ソースからビルド
+
+Rust 1.91.1、Python 3 を使用します。Windows では MSVC と Windows SDK、Linux の動作確認には X11、ALSA 開発環境、pkg-config、Open Sans または DejaVu Sans、日本語用 Noto Sans CJK、ファイル選択用の tkinter が必要です。
+
+```sh
+cargo test --locked --release
+cargo build --locked --release
+python tools/demo.py
+```
+
+生成した demo フォルダーを実行ファイルの隣に置きます。Windows PowerShell での例です。
+
+```powershell
+Copy-Item -Recurse -Force demo target/release/
+./target/release/mimi.exe
+```
+
+`--temporary` は設定・キューの読み書きを止めます。`--demo` は3列のデモで一時起動します。通常起動でファイルを渡すとエクスプローラーと同じ処理になります。一時起動に限り、複数ファイルを順に3列に割り当てます。`--play` は明示的に再生を開始します。`--diagnostics` はメモリ測定用の一時起動で再生状態を記録し、波形生成後に再生できるようにします。
+
+Linux からの Windows 版配布物の作成には MinGW-w64、windres、Rust の GNU ターゲットを使います。
+
+```sh
+rustup target add x86_64-pc-windows-gnu
+cargo build --locked --release --target x86_64-pc-windows-gnu
+python3 tools/demo.py
+python3 tools/notices.py
+python3 tools/package.py target/x86_64-pc-windows-gnu/release/mimi.exe \
+  --rust-licenses "$(rustc --print sysroot)/share/doc/rust" \
+  --mingw-notice /usr/share/doc/mingw-w64-common/copyright
+```
+
+表示用の補助フォントは同梱済みです。翻訳に文字を追加した場合は、FontTools と Noto Sans CJK Regular 2.004 を用意し、`python3 tools/ui_fonts.py NotoSansCJK-Regular.ttc` で再生成します。ライセンスは [SIL OFL 1.1](src/fonts/OFL.txt) です。
+
+拡張機能の互換性試験は [専用の再現手順](tools/companion/README.md) を参照してください。
+
+## Mimi Classic
+
+今後の開発は Rust 版で続けます。初期の Electron 版は [Mimi Classic](https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0) として入手できます。[classic ブランチ](https://github.com/Kikiyomi-Sakuraba/Mimi/tree/classic)で重大な問題に限って修正します。旧版には「Mimi 1.0.0」と表示されるものがあります。
+
+## ライセンス
+
+MPL-2.0。Mimi Classic 1.0.0 のデモ生成処理、ジャケット、アイコン、音声調整値を利用しています。LICENSE と THIRD-PARTY.txt を参照してください。Windows ZIP にも同バージョンのソースが入っています。

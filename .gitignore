@@ -1,13 +1,21 @@
-dist/
-node_modules/
+/target
+/demo
+/dist
+*.zip
 __pycache__/
-*.log
+/tools/benchmark/baseline/
+/tools/benchmark/basetest/*.flac
+/tools/benchmark/basetest/linux/
+/tools/benchmark/basetest/cache/
+/tools/benchmark/basetest/config/
+/tools/benchmark/basetest/home/
+/tools/benchmark/basetest/tmp/
 
-Data/
+# User data and local build output
+/NativeData/
+/Data/
+portable.ini
 .env*
 *.pem
-*.zip
 *.xpi
-
-# Machine-local portable mode flag
-portable.ini
+node_modules/

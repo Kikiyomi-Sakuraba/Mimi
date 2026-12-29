@@ -1,0 +1,11 @@
+positions [0.0, 0.0, 0.0] peaks [0, 0, 0] playing [false, false, false] 32 KiB private
+positions [0.0, 0.0, 0.0] peaks [0, 0, 0] playing [false, false, false] 4944 KiB private
+positions [0.0, 0.0, 0.0] peaks [4096, 0, 0] playing [false, false, false] 5688 KiB private
+positions [0.0, 0.0, 0.0] peaks [4096, 4096, 0] playing [false, false, false] 5776 KiB private
+positions [0.0, 0.0, 0.0] peaks [4096, 4096, 0] playing [false, false, false] 5820 KiB private
+positions [0.599727891156463, 0.599727891156463, 0.599727891156463] peaks [4096, 4096, 4096] playing [true, true, true] 5820 KiB private
+positions [1.6992290249433126, 1.6992290249433126, 1.6992290249433126] peaks [4096, 4096, 4096] playing [true, true, true] 6304 KiB private
+positions [2.6987755102040714, 2.6987755102040714, 2.6987755102040714] peaks [4096, 4096, 4096] playing [true, true, true] 6316 KiB private
+positions [3.6983219954648248, 3.6983219954648248, 3.6983219954648248] peaks [4096, 4096, 4096] playing [true, true, true] 6320 KiB private
+positions [4.797823129251683, 4.797823129251683, 4.797823129251683] peaks [4096, 4096, 4096] playing [true, true, true] 6320 KiB private
+Max sampled private memory 6.171875 MiB

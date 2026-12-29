@@ -1,0 +1,68 @@
+Electron 45.8.2 PID 7311 [ 1236, 720 ]
+SAMPLE idle
+idle 1 10 {'private': 157512, 'rss': 766260, 'pss': 294910}
+idle 2 10 {'private': 156896, 'rss': 766924, 'pss': 294933}
+idle 3 10 {'private': 163512, 'rss': 767012, 'pss': 298285}
+idle 4 9 {'private': 146088, 'rss': 680396, 'pss': 276440}
+idle 5 9 {'private': 145860, 'rss': 680680, 'pss': 276468}
+idle 6 9 {'private': 145896, 'rss': 680716, 'pss': 276504}
+idle 7 9 {'private': 145920, 'rss': 680740, 'pss': 276528}
+idle 8 9 {'private': 145048, 'rss': 679724, 'pss': 275520}
+idle 9 9 {'private': 144932, 'rss': 679608, 'pss': 275404}
+idle 10 9 {'private': 145104, 'rss': 680612, 'pss': 275960}
+Median MiB {'private': 142.48828125, 'rss': 664.744140625, 'pss': 270.005859375}
+Tracks [
+'1.flac\nFLAC　/　44.1 kHz　/　Stereo\n0:00 / 1:30',
+'2.flac\nFLAC　/　44.1 kHz　/　Stereo\n0:00 / 1:30',
+'3.flac\nFLAC　/　44.1 kHz　/　Stereo\n0:00 / 1:30'
+]
+SAMPLE playback
+playback 1 9 {'private': 202904, 'rss': 756904, 'pss': 341914}
+playback 2 9 {'private': 203120, 'rss': 757120, 'pss': 342130}
+playback 3 9 {'private': 204672, 'rss': 753648, 'pss': 341170}
+playback 4 9 {'private': 203328, 'rss': 752304, 'pss': 339826}
+playback 5 9 {'private': 203508, 'rss': 752488, 'pss': 339962}
+playback 6 9 {'private': 203608, 'rss': 752588, 'pss': 340062}
+playback 7 9 {'private': 205976, 'rss': 756076, 'pss': 342990}
+playback 8 9 {'private': 205860, 'rss': 755964, 'pss': 342876}
+playback 9 9 {'private': 208884, 'rss': 760428, 'pss': 346620}
+playback 10 9 {'private': 209040, 'rss': 760584, 'pss': 346776}
+Median MiB {'private': 199.35546875, 'rss': 738.30078125, 'pss': 334.005859375}
+Positions [ 3, 3, 3 ] [ 13, 13, 13 ]
+
+ALSA sink output during this run
+7409 1.000s wall, 1.000s audio, peak 0
+7409 2.000s wall, 2.000s audio, peak 0
+7409 3.000s wall, 3.000s audio, peak 0
+7409 4.001s wall, 4.000s audio, peak 0
+7409 5.000s wall, 5.000s audio, peak 0
+7409 6.002s wall, 6.000s audio, peak 0
+7409 7.000s wall, 7.000s audio, peak 0
+7409 8.001s wall, 8.000s audio, peak 0
+7409 9.000s wall, 9.000s audio, peak 0
+7409 10.001s wall, 10.000s audio, peak 0
+7409 11.000s wall, 11.000s audio, peak 0
+7409 12.002s wall, 12.000s audio, peak 0
+7409 13.000s wall, 13.000s audio, peak 0
+7409 14.000s wall, 14.000s audio, peak 0
+7409 15.000s wall, 15.000s audio, peak 0
+7409 16.000s wall, 16.000s audio, peak 409
+7409 17.000s wall, 17.000s audio, peak 406
+7409 18.000s wall, 18.000s audio, peak 419
+7409 19.000s wall, 19.000s audio, peak 436
+7409 20.000s wall, 20.000s audio, peak 448
+7409 21.000s wall, 21.000s audio, peak 438
+7409 22.000s wall, 22.000s audio, peak 492
+7409 23.000s wall, 23.000s audio, peak 453
+7409 24.000s wall, 24.000s audio, peak 383
+7409 25.000s wall, 25.000s audio, peak 411
+7409 26.000s wall, 26.000s audio, peak 434
+7409 27.000s wall, 27.000s audio, peak 427
+7409 28.000s wall, 28.000s audio, peak 480
+
+Test fixtures SHA-256
+d142c24587b6f6e75ae3f5d9bd2be7f025768d859c4196f3ac5f241384dc9bdd  1.flac
+a5a8c2bddcc2c849ad25fa18e4bb8eea4e0a9cd0ea1869944210625d00b1f33a  2.flac
+b69db7abc104f3eaa6bc16eca6b51800fc7264003187dd00a98a4a830bff2bfb  3.flac
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+v24.22.3

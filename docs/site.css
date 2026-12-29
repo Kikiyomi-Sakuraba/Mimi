@@ -232,6 +232,7 @@ em {
   background: #28253e;
 }
 .version {
+  flex-wrap: wrap;
   font-size: 0.83rem;
   letter-spacing: 0.015em;
   color: #bcbace;
@@ -663,6 +664,21 @@ aside {
 }
 aside p {
   margin: 12px 0;
+}
+aside p + h3 {
+  margin-top: 24px;
+}
+#languages {
+  scroll-margin-top: 2rem;
+}
+#classic {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+#from-classic:target summary,
+#languages:target {
+  color: var(--violet);
 }
 .steps {
   padding: 0;

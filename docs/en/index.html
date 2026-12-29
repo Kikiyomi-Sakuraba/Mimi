@@ -96,7 +96,7 @@
           <div class="actions">
             <a
               class="download"
-              href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-1.0.0-Windows-x64.zip"
+              href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/mimi-v1.0.0/Mimi-1.0.0-Portable-Windows-x64.zip"
               ><svg
                 width="21"
                 height="21"
@@ -134,8 +134,9 @@
             >
           </div>
           <p class="version">
-            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0">v1.0.0</a
-            ><span>Windows x64</span><span>Free & open source</span>
+            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/mimi-v1.0.0">v1.0.0</a
+            ><span>Windows x64 · Portable ZIP</span><span>Free & open source</span
+            ><span><a href="#languages">5 languages</a></span>
           </p>
         </div>
       </div>
@@ -247,11 +248,11 @@
               ><img
                 src="../player-en.png"
                 loading="lazy"
-                width="1360"
-                height="874"
-                alt="Enlarge the Windows app, showing two panes with independent queues and volumes"
+                width="1130"
+                height="790"
+                alt="Enlarge the Windows app, showing three panes with independent queues and volumes"
             /></a>
-            <figcaption>Mimi for Windows · Two panes</figcaption>
+            <figcaption>Mimi for Windows · Three panes</figcaption>
           </figure>
         </section>
         <section id="install">
@@ -261,22 +262,19 @@
               <li>
                 <h3>Get the Windows ZIP</h3>
                 <p>
-                  <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0"
+                  <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/mimi-v1.0.0"
                     >GitHub Releases <span aria-hidden="true">↗</span></a
                   >
                   → Assets →
                   <a
-                    href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-1.0.0-Windows-x64.zip"
-                    ><code>Mimi-1.0.0-Windows-x64.zip</code></a
+                    href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/mimi-v1.0.0/Mimi-1.0.0-Portable-Windows-x64.zip"
+                    ><code>Mimi-1.0.0-Portable-Windows-x64.zip</code></a
                   >
                 </p>
               </li>
               <li>
                 <h3>Extract the entire archive</h3>
-                <p>
-                  Extract all files to a writable folder. For portable use, follow the storage
-                  instructions before your first launch.
-                </p>
+                <p>Extract all files to a new folder you can write to. No installation is required.</p>
               </li>
               <li>
                 <h3>Run Mimi.exe</h3>
@@ -287,16 +285,27 @@
               </li>
             </ol>
             <aside>
-              <h3>Where your data lives</h3>
-              <p>By default, Mimi saves your settings and queues in <code>%APPDATA%\Mimi\Data</code>.</p>
+              <h3 id="languages">Choose your language</h3>
               <p>
-                For portable use, create an empty <code>portable.ini</code> file beside
-                <code>Mimi.exe</code> before launching. Mimi will use the adjacent
-                <code>Data</code> folder.
+                In <b>Settings → General → Language</b>, choose Japanese, English, Simplified Chinese,
+                Traditional Chinese or Korean. The default, <b>System</b>, follows your Windows display
+                language and uses English if that language is unavailable.
               </p>
+              <h3>Portable from the start</h3>
+              <p>
+                Mimi saves settings, queues and playlists in the <code>NativeData</code> folder next to
+                <code>Mimi.exe</code>. Audio files stay in their original locations.
+              </p>
+              <p>Moving to another PC? Bring your recordings too, and pair your browser on the new PC.</p>
               <small>The executable is unsigned. Check the download source before opening it.</small>
             </aside>
           </div>
+          <small id="classic">
+            We rewrote Mimi in Rust. The original Electron version remains available as
+            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0">Mimi Classic</a>
+            and will receive critical fixes only.
+            <a href="#from-classic">How to transfer playlists and sets</a>
+          </small>
         </section>
         <section id="listen">
           <h2>Build your mix</h2>
@@ -304,8 +313,8 @@
             <div>
               <dt>Build a queue</dt>
               <dd>
-                Drop audio or video files into a pane. Double-click a row to play or pause. Local videos
-                play as audio only.
+                Drop files or folders into a pane. Double-click a track title to play or pause. Mimi plays
+                the audio from local videos.
               </dd>
             </div>
             <div>
@@ -339,8 +348,8 @@
             <div>
               <dt>Wake up to an alarm</dt>
               <dd>
-                Click the clock to set a time or a countdown. Keep Mimi open. If your PC is asleep at the
-                scheduled time, the alarm sounds on wake.
+                Click the clock to set a time or a countdown. Keep Mimi running and your PC awake. The
+                alarm cannot wake a sleeping PC.
               </dd>
             </div>
           </dl>
@@ -375,8 +384,8 @@
               <li>
                 <h3>Install Mimi Companion</h3>
                 <p>
-                  Open the store in Firefox 115+ or Chrome 120+ and add the extension to the browser you
-                  want to use.
+                  Use Firefox 115+ or Chrome 120+. If you already have Mimi Companion from Mimi Classic,
+                  keep it and go to step 2.
                 </p>
                 <p class="stores">
                   <a href="https://addons.mozilla.org/firefox/addon/mimi-companion/"
@@ -409,8 +418,8 @@
               <li>
                 <h3>Get a pairing code</h3>
                 <p>
-                  In Mimi, go to <b>Settings → Browser → Get pairing code</b>. Copy the code and keep it
-                  private.
+                  If paired with Classic, unpair it and quit Classic. In Mimi, open
+                  <b>Settings → Browser → Get pairing code</b>. Click <b>Copy</b> and keep the code private.
                 </p>
               </li>
               <li>
@@ -432,9 +441,9 @@
               <a class="shot" href="../browser-en.png"
                 ><img
                   src="../browser-en.png"
-                  width="550"
-                  height="578"
-                  alt="Browser settings with the Get pairing code button. Open full-size screenshot"
+                  width="1130"
+                  height="790"
+                  alt="Enlarge Mimi’s Browser settings to find Get pairing code in step 2"
                   loading="lazy"
               /></a>
             </figure>
@@ -443,7 +452,7 @@
         <section id="autoplay">
           <h2>When a video won’t start</h2>
           <div class="flow">
-            <p>Select Show browser in Mimi</p>
+            <p>Click <b>Show Firefox</b> or <b>Show Chrome</b> in Mimi</p>
             <div>
               <h3>Press Play on the video page</h3>
               <p>
@@ -459,7 +468,10 @@
                 Click the autoplay icon to the left of the address. Choose
                 <b>Allow Audio and Video</b> for that site, reload, then press Play in Mimi.
               </p>
-              <small>No icon? Open <kbd>Ctrl + I</kbd> → Permissions → Autoplay.</small>
+              <small
+                >No icon? Open <kbd>Ctrl + I</kbd> → Permissions → Autoplay, clear Use Default if needed,
+                then choose Allow Audio and Video.</small
+              >
             </div>
             <div>
               <h3>Chrome</h3>
@@ -496,17 +508,18 @@
           <details>
             <summary>What if I moved a folder of recordings?</summary>
             <p>
-              Reconnect any external drive. Go to <b>Settings → Data → Check for missing files</b>. Select
-              the <b>Original folder</b>, then <b>Choose new folder</b>. Review the matches and click
-              <b>Relink selected files</b>. Include saved playlists and sets if you want to repair those
-              too.
+              If the files are on an external drive, reconnect it first. Open
+              <b>Settings → Data → Check and repair broken paths</b>. Select the old and new folders.
+              You can include saved playlists and sets. Click <b>Review</b> to preview matches, then
+              <b>Repair paths</b> to apply them.
             </p>
           </details>
           <details>
             <summary>Can I switch browsers?</summary>
             <p>
-              Mimi pairs with one browser at a time. Choose <b>Settings → Browser → Unpair</b> and use a
-              new code to pair another browser. Mimi reconnects automatically to the paired browser.
+              Mimi pairs with one browser at a time. Choose
+              <b>Settings → Browser → Unpair</b>. Use a new code to pair
+              the other browser. Mimi reconnects automatically when it can save the pairing.
             </p>
           </details>
           <details>
@@ -528,9 +541,27 @@
           <details>
             <summary>How do I update safely?</summary>
             <p>
-              Check the storage path under <b>Settings → Data</b>. Quit Mimi and back up the
-              <code>Data</code> folder. Extract the new release to a separate folder. For portable use,
-              copy <code>portable.ini</code> and <code>Data</code> into the new folder before launch.
+              Quit Mimi and back up <code>NativeData</code>. Extract the new ZIP to a separate folder,
+              then copy <code>NativeData</code> next to the new <code>Mimi.exe</code>. The same steps work
+              for the portable edition of Mimi Native.
+            </p>
+            <p>
+              If you registered Mimi for opening files in Windows, first remove the old registration under
+              <b>Settings → Files → Unregister</b>. Register
+              again in the new copy.
+            </p>
+          </details>
+          <details id="from-classic">
+            <summary>How do I transfer playlists and sets from Mimi Classic?</summary>
+            <p>
+              Quit Classic and extract the new Mimi to a separate folder. In the new app, choose
+              <b>Settings → Data → Import playlists and sets</b>. Select the
+              <code>playlists.v1.json</code> file from Classic.
+            </p>
+            <p>
+              Look in <code>%APPDATA%\Mimi\Data</code> or, for portable Classic, the
+              <code>Data</code> folder beside its executable. Settings and previous playback sessions stay
+              in Classic. <a href="#browser">Pair your browser again</a> to use video links.
             </p>
           </details>
         </section>
@@ -543,9 +574,9 @@
           <div class="links">
             <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/issues"
               >Report an issue <span aria-hidden="true">↗</span></a
-            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/README.md"
+            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/README.en.md"
               >User guide <span aria-hidden="true">↗</span></a
-            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/BROWSER.txt"
+            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/docs/BROWSER.md"
               >Browser guide (日本語) <span aria-hidden="true">↗</span></a
             >
           </div>

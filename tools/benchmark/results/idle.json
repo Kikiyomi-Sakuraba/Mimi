@@ -1,0 +1,733 @@
+[
+  {
+    "time": 0.01142538900001,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 67576,
+        "pss": 91212,
+        "rss": 163148
+      },
+      {
+        "pid": 7410,
+        "name": "electron",
+        "private": 11456,
+        "pss": 21454,
+        "rss": 73092
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 12848,
+        "pss": 23300,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13824,
+        "pss": 25539,
+        "rss": 81640
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 10986,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4335,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 44892,
+        "pss": 73501,
+        "rss": 137488
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 10834,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 4936,
+        "pss": 28400,
+        "rss": 84288
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 884,
+        "pss": 5349,
+        "rss": 17980
+      }
+    ],
+    "private": 157512,
+    "rss": 766260,
+    "pss": 294910
+  },
+  {
+    "time": 1.0177370319999,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 66940,
+        "pss": 90896,
+        "rss": 163152
+      },
+      {
+        "pid": 7410,
+        "name": "electron",
+        "private": 11456,
+        "pss": 21454,
+        "rss": 73092
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 12848,
+        "pss": 23300,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13824,
+        "pss": 25539,
+        "rss": 81640
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 10986,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4335,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 44912,
+        "pss": 73841,
+        "rss": 138148
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 10833,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 4936,
+        "pss": 28400,
+        "rss": 84288
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 884,
+        "pss": 5349,
+        "rss": 17980
+      }
+    ],
+    "private": 156896,
+    "rss": 766924,
+    "pss": 294933
+  },
+  {
+    "time": 2.0129534589999594,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 66940,
+        "pss": 90896,
+        "rss": 163152
+      },
+      {
+        "pid": 7410,
+        "name": "electron",
+        "private": 11456,
+        "pss": 21454,
+        "rss": 73092
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 12848,
+        "pss": 23300,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13828,
+        "pss": 25543,
+        "rss": 81644
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 10986,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4335,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 44996,
+        "pss": 73925,
+        "rss": 138232
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 10833,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 11464,
+        "pss": 31664,
+        "rss": 84288
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 884,
+        "pss": 5349,
+        "rss": 17980
+      }
+    ],
+    "private": 163512,
+    "rss": 767012,
+    "pss": 298285
+  },
+  {
+    "time": 3.0255322680000063,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 67060,
+        "pss": 92703,
+        "rss": 163024
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 13360,
+        "pss": 25331,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13892,
+        "pss": 27081,
+        "rss": 81644
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 12124,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4401,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 44852,
+        "pss": 71454,
+        "rss": 131304
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 11941,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 4940,
+        "pss": 25978,
+        "rss": 77820
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 888,
+        "pss": 5427,
+        "rss": 17980
+      }
+    ],
+    "private": 146088,
+    "rss": 680396,
+    "pss": 276440
+  },
+  {
+    "time": 4.0109504589999005,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 66804,
+        "pss": 92575,
+        "rss": 163024
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 13360,
+        "pss": 25331,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13892,
+        "pss": 27081,
+        "rss": 81644
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 12124,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4401,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 44880,
+        "pss": 71610,
+        "rss": 131588
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 11941,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 4940,
+        "pss": 25978,
+        "rss": 77820
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 888,
+        "pss": 5427,
+        "rss": 17980
+      }
+    ],
+    "private": 145860,
+    "rss": 680680,
+    "pss": 276468
+  },
+  {
+    "time": 5.018173150999928,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 66804,
+        "pss": 92575,
+        "rss": 163024
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 13360,
+        "pss": 25331,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13892,
+        "pss": 27081,
+        "rss": 81644
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 12124,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4401,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 44916,
+        "pss": 71646,
+        "rss": 131624
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 11941,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 4940,
+        "pss": 25978,
+        "rss": 77820
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 888,
+        "pss": 5427,
+        "rss": 17980
+      }
+    ],
+    "private": 145896,
+    "rss": 680716,
+    "pss": 276504
+  },
+  {
+    "time": 6.011890603999973,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 66804,
+        "pss": 92575,
+        "rss": 163024
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 13360,
+        "pss": 25331,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13892,
+        "pss": 27081,
+        "rss": 81644
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 12124,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4401,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 44940,
+        "pss": 71670,
+        "rss": 131648
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 11941,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 4940,
+        "pss": 25978,
+        "rss": 77820
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 888,
+        "pss": 5427,
+        "rss": 17980
+      }
+    ],
+    "private": 145920,
+    "rss": 680740,
+    "pss": 276528
+  },
+  {
+    "time": 7.016640113999983,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 66804,
+        "pss": 92564,
+        "rss": 163024
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 13360,
+        "pss": 25331,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13892,
+        "pss": 27071,
+        "rss": 81644
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 12124,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4401,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 43932,
+        "pss": 70626,
+        "rss": 130632
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 11941,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 5076,
+        "pss": 26035,
+        "rss": 77820
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 888,
+        "pss": 5427,
+        "rss": 17980
+      }
+    ],
+    "private": 145048,
+    "rss": 679724,
+    "pss": 275520
+  },
+  {
+    "time": 8.009807545999934,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 66804,
+        "pss": 92564,
+        "rss": 163024
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 13360,
+        "pss": 25331,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13892,
+        "pss": 27071,
+        "rss": 81644
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 12124,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4401,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 43952,
+        "pss": 70646,
+        "rss": 130652
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 11941,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 4940,
+        "pss": 25899,
+        "rss": 77684
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 888,
+        "pss": 5427,
+        "rss": 17980
+      }
+    ],
+    "private": 144932,
+    "rss": 679608,
+    "pss": 275404
+  },
+  {
+    "time": 9.022680552999987,
+    "processes": [
+      {
+        "pid": 7311,
+        "name": "electron",
+        "private": 66420,
+        "pss": 92362,
+        "rss": 163024
+      },
+      {
+        "pid": 7398,
+        "name": "electron",
+        "private": 13360,
+        "pss": 25331,
+        "rss": 75968
+      },
+      {
+        "pid": 7349,
+        "name": "electron",
+        "private": 13892,
+        "pss": 27060,
+        "rss": 81644
+      },
+      {
+        "pid": 7315,
+        "name": "electron",
+        "private": 312,
+        "pss": 12124,
+        "rss": 59176
+      },
+      {
+        "pid": 7317,
+        "name": "electron",
+        "private": 256,
+        "pss": 4401,
+        "rss": 15396
+      },
+      {
+        "pid": 7386,
+        "name": "electron",
+        "private": 44508,
+        "pss": 71415,
+        "rss": 131656
+      },
+      {
+        "pid": 7314,
+        "name": "electron",
+        "private": 528,
+        "pss": 11941,
+        "rss": 58084
+      },
+      {
+        "pid": 7343,
+        "name": "electron",
+        "private": 4940,
+        "pss": 25899,
+        "rss": 77684
+      },
+      {
+        "pid": 7351,
+        "name": "electron",
+        "private": 888,
+        "pss": 5427,
+        "rss": 17980
+      }
+    ],
+    "private": 145104,
+    "rss": 680612,
+    "pss": 275960
+  }
+]

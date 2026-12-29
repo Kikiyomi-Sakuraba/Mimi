@@ -1,0 +1,14 @@
+00c4:err:ntoskrnl:ZwLoadDriver failed to create driver L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\winebth": c00000e5
+positions [0.0, 0.0, 0.0] peaks [4096, 4096, 4096] playing [true, true, true]
+positions [1.3799999999999997, 1.3799999999999997, 1.3799999999999997] peaks [4096, 4096, 4096] playing [true, true, true]
+positions [2.4000000000000017, 2.4000000000000017, 2.4000000000000017] peaks [4096, 4096, 4096] playing [true, true, true]
+positions [3.420000000000017, 3.420000000000017, 3.420000000000017] peaks [4096, 4096, 4096] playing [true, true, true]
+positions [4.5000000000000115, 4.5000000000000115, 4.5000000000000115] peaks [4096, 4096, 4096] playing [true, true, true]
+positions [5.549999999999983, 5.549999999999983, 5.549999999999983] peaks [4096, 4096, 4096] playing [true, true, true]
+positions [6.599999999999955, 6.599999999999955, 6.599999999999955] peaks [4096, 4096, 4096] playing [true, true, true]
+9861 1.000s wall, 1.000s audio, peak 3614
+9861 2.000s wall, 2.000s audio, peak 3723
+9861 3.000s wall, 3.000s audio, peak 4043
+9861 4.000s wall, 4.000s audio, peak 3655
+9861 5.000s wall, 5.000s audio, peak 4042
+9861 6.000s wall, 6.000s audio, peak 4084

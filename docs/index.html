@@ -95,7 +95,7 @@
           <div class="actions">
             <a
               class="download"
-              href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-1.0.0-Windows-x64.zip"
+              href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/mimi-v1.0.0/Mimi-1.0.0-Portable-Windows-x64.zip"
               ><svg
                 width="21"
                 height="21"
@@ -133,8 +133,9 @@
             >
           </div>
           <p class="version">
-            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0">v1.0.0</a
-            ><span>Windows x64</span><span>無料・オープンソース</span>
+            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/mimi-v1.0.0">v1.0.0</a
+            ><span>Windows x64 ポータブル版</span><span>無料・オープンソース</span
+            ><span><a href="#languages">5言語対応</a></span>
           </p>
         </div>
       </div>
@@ -240,15 +241,15 @@
             </dl>
           </div>
           <figure>
-            <a class="shot" href="player.png"
+            <a class="shot" href="player-ja.png"
               ><img
-                src="player.png"
+                src="player-ja.png"
                 loading="lazy"
-                width="1360"
-                height="874"
-                alt="Windows 版 Mimi。独立したキューと音量を持つ2ペインの画面を拡大"
+                width="1130"
+                height="790"
+                alt="Windows 版 Mimi。独立したキューと音量を持つ3ペインの画面を拡大"
             /></a>
-            <figcaption>Windows 版 Mimi · 2ペイン表示</figcaption>
+            <figcaption>Windows 版 Mimi · 3ペイン表示</figcaption>
           </figure>
         </section>
         <section id="install">
@@ -256,24 +257,22 @@
           <div class="split">
             <ol class="steps">
               <li>
-                <h3>Windows 版の ZIP を入手</h3>
+                <h3>ポータブル版の ZIP を入手</h3>
                 <p>
-                  <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0"
+                  <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/mimi-v1.0.0"
                     >GitHub Releases <span aria-hidden="true">↗</span></a
                   >
                   の「Assets」から
                   <a
-                    href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-1.0.0-Windows-x64.zip"
-                    ><code>Mimi-1.0.0-Windows-x64.zip</code></a
+                    href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/mimi-v1.0.0/Mimi-1.0.0-Portable-Windows-x64.zip"
+                    ><code>Mimi-1.0.0-Portable-Windows-x64.zip</code></a
                   >
                   を選びます。
                 </p>
               </li>
               <li>
-                <h3>フォルダーごと展開</h3>
-                <p>
-                  書き込みできる場所に展開します。持ち運びたい場合は、起動前にポータブル設定を確認してください。
-                </p>
+                <h3>新しいフォルダーに展開</h3>
+                <p>書き込みできる場所に ZIP の中身をすべて展開します。インストールは不要です。</p>
               </li>
               <li>
                 <h3>Mimi.exe を起動</h3>
@@ -283,17 +282,28 @@
               </li>
             </ol>
             <aside>
-              <h3>データの保存先</h3>
-              <p>通常は <code>%APPDATA%\Mimi\Data</code> に設定やキューを保存します。</p>
+              <h3 id="languages">表示言語を選ぶ</h3>
               <p>
-                ポータブルで使うには、初回起動前に <code>Mimi.exe</code> の隣に空の
-                <code>portable.ini</code> を作成します。同じ場所の
-                <code>Data</code> に保存されます。拡張子が
-                <code>.ini.txt</code> になっていないか確認してください。
+                「設定」→「一般」→「言語」で、日本語・英語・中国語（簡体字・繁体字）・韓国語を選べます。
+                初期設定の「システム」では Windows の表示言語に合わせ、対応していない場合は英語で表示します。
+              </p>
+              <h3>データの保存先</h3>
+              <p>
+                設定や再生キュー、プレイリストは <code>Mimi.exe</code> の隣の
+                <code>NativeData</code> に保存されます。音源は元の場所から読み込みます。
+              </p>
+              <p>
+                別の PC に移すときは音源も一緒に移してください。ブラウザー連携は移動先の PC で設定します。
               </p>
               <small>実行ファイルは未署名です。ダウンロード元をご確認ください。</small>
             </aside>
           </div>
+          <small id="classic">
+            Mimi は Rust で書き直しました。初代の Electron 版は
+            <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0">Mimi Classic</a>
+            として配布を続け、重大な問題の修正に限って更新します。
+            <a href="#from-classic">プレイリストとセットを移すには</a>
+          </small>
         </section>
         <section id="listen">
           <h2>Windows 版の基本操作</h2>
@@ -301,7 +311,7 @@
             <div>
               <dt>音源を並べる</dt>
               <dd>
-                音声や動画ファイルをペインにドロップ。ダブルクリックで再生・一時停止します。動画ファイルは音声だけを再生します。
+                ファイルやフォルダーをペインにドロップ。曲名をダブルクリックして再生・一時停止します。動画ファイルは音声だけを再生します。
               </dd>
             </div>
             <div>
@@ -333,8 +343,8 @@
             <div>
               <dt>目覚ましを使う</dt>
               <dd>
-                時計のボタンから時刻か時間を指定。Mimi を起動したままにしてください。PC
-                がスリープ中なら復帰時に鳴ります。
+                時計のボタンから、鳴らす時刻や今からの分数を指定します。Mimi を起動したまま、PC
+                がスリープしないようにしてください。
               </dd>
             </div>
           </dl>
@@ -369,8 +379,8 @@
               <li>
                 <h3>Mimi Companion を追加</h3>
                 <p>
-                  使いたいブラウザーでストアを開き、拡張機能を追加します。Firefox 115 以降、Chrome 120
-                  以降に対応しています。
+                  Firefox 115 以降、Chrome 120 以降に対応しています。Mimi Classic
+                  と同じ拡張機能を使えます。追加済みなら手順 2 へ進みます。
                 </p>
                 <p class="stores">
                   <a href="https://addons.mozilla.org/firefox/addon/mimi-companion/"
@@ -386,7 +396,7 @@
                     <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/tag/v1.0.0"
                       >GitHub Releases <span aria-hidden="true">↗</span></a
                     >
-                    から別配布の
+                    から拡張機能の
                     <a
                       href="https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/v1.0.0/Mimi-Companion-0.6.1-Chrome.zip"
                       ><code>Mimi-Companion-0.6.1-Chrome.zip</code></a
@@ -410,8 +420,8 @@
               <li>
                 <h3>接続コードを発行</h3>
                 <p>
-                  Mimi
-                  の「設定」→「ブラウザー」で「接続コードを発行」を押してコピー。コードは他人に渡さないでください。
+                  Mimi Classic と接続中ならペアリングを解除して Classic を終了します。Mimi
+                  の歯車から「ブラウザー」を開き、「接続コードを発行」→「コピー」を押します。コードは他人に渡さないでください。
                 </p>
               </li>
               <li>
@@ -433,8 +443,8 @@
               <a class="shot" href="browser-ja.png"
                 ><img
                   src="browser-ja.png"
-                  width="550"
-                  height="578"
+                  width="1130"
+                  height="790"
                   alt="「設定」の「ブラウザー」で接続コードを発行。画像を拡大"
                   loading="lazy"
               /></a>
@@ -444,7 +454,7 @@
         <section id="autoplay">
           <h2>動画が自動再生されないとき</h2>
           <div class="flow">
-            <p>Mimi で「ブラウザーを表示」を押す</p>
+            <p>Mimi で「Firefox を表示」または「Chrome を表示」を押す</p>
             <div>
               <h3>動画ページで再生ボタンを押す</h3>
               <p>
@@ -461,7 +471,8 @@
               </p>
               <small
                 >アイコンがないときは
-                <kbd>Ctrl + I</kbd> →「サイト別設定」→「自動再生」を確認します。</small
+                <kbd>Ctrl + I</kbd>
+                →「サイト別設定」→「自動再生」から、必要に応じて「標準設定を使う」を外し、「音声と動画を許可」を選びます。</small
               >
             </div>
             <div>
@@ -498,13 +509,13 @@
           <details>
             <summary>音源のフォルダーを移動したら？</summary>
             <p>
-              外付けドライブは接続してから「設定」→「データ」→「参照切れを確認」へ。「移動前のフォルダー」を選び、「移転先を選択」で新しい場所を指定します。候補を確認して「選択した参照先を修正」を押します。保存済みのリストやセットも直すときは、対象に含めてください。
+              外付けドライブを使っている場合は、先に接続します。「設定」→「データ」→「参照切れを確認・修正」を開きます。移転前と移転先のフォルダーを選び、「確認する」を押します。候補を確認して「参照先を修正」を押します。保存済みのプレイリストとセットも修正できます。
             </p>
           </details>
           <details>
             <summary>ブラウザーを変更するには？</summary>
             <p>
-              同時に接続できるブラウザーは1つです。「設定」→「ブラウザー」で「ペアリング解除」を押し、新しいコードで接続します。同じブラウザーなら次回から自動的に再接続します。
+              同時に接続できるブラウザーは1つです。「設定」→「ブラウザー」で「ペアリングを解除」を押し、新しいコードで接続します。接続情報を保存できた場合、次回から同じブラウザーに自動で再接続します。
             </p>
           </details>
           <details>
@@ -526,10 +537,27 @@
           <details>
             <summary>アップデートの前に必要なことは？</summary>
             <p>
-              「設定」→「データ」で保存先を確認し、Mimi を終了してから
-              <code>Data</code>
-              をバックアップします。新版は別のフォルダーに展開してください。ポータブル版では、新しいフォルダーに
-              <code>portable.ini</code> と <code>Data</code> をコピーしてから起動します。
+              Mimi を終了し、<code>NativeData</code> フォルダーをバックアップします。新版の ZIP
+              を別のフォルダーに展開して、新しい <code>Mimi.exe</code> の隣に
+              <code>NativeData</code> をコピーします。Mimi Native のポータブル版からも同じ手順で移れます。
+            </p>
+            <p>
+              ファイルの関連付けに登録していた場合は、移動前に「設定」→「ファイル」→「登録を解除」を押し、新版で登録し直します。
+            </p>
+          </details>
+          <details id="from-classic">
+            <summary>Mimi Classic のプレイリストとセットを移すには？</summary>
+            <p>
+              Classic を終了し、新しい Mimi を別のフォルダーに展開します。新しい Mimi
+              の「設定」→「データ」→「プレイリストとセットを取り込む」で、Classic の
+              <code>playlists.v1.json</code> を選びます。
+            </p>
+            <p>
+              保存先は通常 <code>%APPDATA%\Mimi\Data</code>、Classic
+              をポータブルで使っていた場合は実行ファイルの隣の
+              <code>Data</code> です。設定や前回の再生状態は移りません。ブラウザー連携は<a href="#browser"
+                >ペアリング</a
+              >をやり直してください。
             </p>
           </details>
         </section>
@@ -542,9 +570,9 @@
           <div class="links">
             <a href="https://github.com/Kikiyomi-Sakuraba/Mimi/issues"
               >不具合報告・要望 <span aria-hidden="true">↗</span></a
-            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/README.txt"
+            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/README.md"
               >操作ガイド <span aria-hidden="true">↗</span></a
-            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/BROWSER.txt"
+            ><a href="https://github.com/Kikiyomi-Sakuraba/Mimi/blob/main/docs/BROWSER.md"
               >ブラウザー連携ガイド <span aria-hidden="true">↗</span></a
             >
           </div>

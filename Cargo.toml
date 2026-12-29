@@ -1,0 +1,38 @@
+[package]
+name = "mimi"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.91"
+license = "MPL-2.0"
+description = "Three independent audio players for voice and ambience"
+
+[dependencies]
+tungstenite = {version="0.28",default-features=false,features=["handshake"]}
+hmac = "0.12"
+sha2 = "0.10"
+getrandom = "0.3"
+base64 = "0.22"
+url = "2.5"
+serde = {version="1.0", features=["derive"]}
+serde_json = {version="1",features=["raw_value"]}
+image = {version="0.25", default-features=false, features=["jpeg","png","bmp","webp"]}
+libc = "0.2"
+cpal = "0.15.3"
+symphonia = { version = "0.5.5", features = ["all"] }
+winit = { version = "0.30.12", default-features = false, features = ["rwh_06", "x11"] }
+softbuffer = { version = "0.4.6", default-features = false, features = ["x11", "x11-dlopen"] }
+tiny-skia = { version = "0.11.4", default-features = false, features = ["std","simd"] }
+ab_glyph = "0.2.32"
+memmap2 = "0.9"
+bytemuck = "1.24"
+
+[target.'cfg(windows)'.dependencies]
+rfd = {version="0.15.4",default-features=false}
+windows = { version = "0.54.0", features = ["implement", "Win32_Globalization","Win32_Security_Cryptography","Win32_System_Registry","Win32_System_Threading","Win32_Security", "Win32_Foundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Ole", "Win32_System_SystemServices", "Win32_Graphics_Gdi", "Win32_UI_Shell", "Win32_Media_Audio","Win32_UI_Shell_PropertiesSystem","Win32_UI_WindowsAndMessaging","Win32_System_DataExchange","Win32_System_Memory","Win32_UI_Shell_Common","Win32_Networking_WinHttp","Win32_Devices_FunctionDiscovery"] }
+
+[profile.release]
+strip = "symbols"
+opt-level = 3
+
+[build-dependencies]
+serde_json = "1"
