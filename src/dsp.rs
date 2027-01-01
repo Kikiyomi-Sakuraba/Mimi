@@ -1,6 +1,6 @@
 //! Stereo signal path at the output sample rate. All filter memories are fixed
 //! size and owned by the audio callback. No PCM or DSP state is shared by panes.
-use super::{Pair, Params};
+use super::{Channel, Pair, Params};
 use crate::i18n::t as tr;
 
 #[derive(Clone, Copy, Debug)]
@@ -245,7 +245,7 @@ struct Smoothing {
 pub(super) struct Strip {
     smoothing: Smoothing,
     revision: Option<u64>,
-    cross: f32,
+    routing: [Pair; 2],
     pan: f32,
     level: f32,
     eq: Equalizer,
@@ -260,7 +260,7 @@ impl Strip {
                 eq_step: slew(rate / 32., 0.012),
             },
             revision: None,
-            cross: 0.,
+            routing: [[0.; 2]; 2],
             pan: 0.,
             level: 0.,
             eq: Equalizer::default(),
@@ -268,20 +268,30 @@ impl Strip {
     }
 
     pub fn mix(&mut self, revision: u64, p: Params, input: &[Pair], output: &mut [Pair]) {
-        let cross = if p.mono {
-            0.5
-        } else if p.swap {
-            1.
-        } else {
-            0.
+        // Rows are output channels, columns are original file channels.
+        // With one source muted, mono sends the survivor to both ears at unity.
+        let routing = match (p.cut, p.mono) {
+            (Some(Channel::Left), true) => [[0., 1.]; 2],
+            (Some(Channel::Right), true) => [[1., 0.]; 2],
+            (None, true) => [[0.5; 2]; 2],
+            (cut, false) => {
+                let mut rows = [
+                    [if cut == Some(Channel::Left) { 0. } else { 1. }, 0.],
+                    [0., if cut == Some(Channel::Right) { 0. } else { 1. }],
+                ];
+                if p.swap {
+                    rows.swap(0, 1);
+                }
+                rows
+            }
         };
         let pan = if p.pan.is_finite() {
             p.pan.clamp(-1., 1.)
         } else {
             0.
         };
-        // A confirmed alarm can raise a quiet source by up to 50%. The
-        // stereo limiter still runs after this stage, at unity master gain.
+        // Both per-track correction and alarms allow up to 150%.
+        // The stereo limiter still runs after this stage.
         let gain = if p.gain.is_finite() {
             p.gain.clamp(0., 1.5)
         } else {
@@ -292,7 +302,7 @@ impl Strip {
             // Reset on seek/source change. Do not leak the previous channel's
             // history, panning or gain into a newly selected recording.
             self.revision = Some(revision);
-            self.cross = cross;
+            self.routing = routing;
             self.pan = pan;
             self.level = gain;
             self.eq = Equalizer::default();
@@ -303,8 +313,11 @@ impl Strip {
         }
         let step = self.smoothing.step;
         for (&[l, r], dest) in input.iter().zip(output) {
-            let swap = approach(&mut self.cross, cross, step);
-            let routed = [l + (r - l) * swap, r + (l - r) * swap];
+            let mut routed = [0.; 2];
+            for (i, v) in routed.iter_mut().enumerate() {
+                let [a, b] = &mut self.routing[i];
+                *v = l * approach(a, routing[i][0], step) + r * approach(b, routing[i][1], step);
+            }
             let filtered = self.eq.process(routed, p.eq, on, &self.smoothing);
             let pair = stereo_pan(filtered, approach(&mut self.pan, pan, step));
             let volume = gain_step(&mut self.level, gain, step);
@@ -496,6 +509,48 @@ mod tests {
             let stereo = sample(Params { pan, ..p }, source);
             assert!((stereo[l] - (pan.abs() * std::f32::consts::FRAC_PI_2).sin()).abs() < 1e-6);
             assert!((stereo[0] * stereo[0] + stereo[1] * stereo[1] - 1.).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn channel_cut_is_before_swap_mono_and_pan() {
+        let source = [0.75, -0.125];
+        let p = Params {
+            cut: Some(Channel::Left),
+            ..Params::default()
+        };
+        assert_eq!(sample(p, source), [0., -0.125]);
+        assert_eq!(sample(Params { swap: true, ..p }, source), [-0.125, 0.]);
+        assert_eq!(
+            sample(
+                Params {
+                    cut: Some(Channel::Right),
+                    ..p
+                },
+                source
+            ),
+            [0.75, 0.]
+        );
+        for swap in [false, true] {
+            let mono = Params {
+                mono: true,
+                swap,
+                ..p
+            };
+            assert_eq!(sample(mono, source), [-0.125; 2]);
+            assert_eq!(
+                sample(
+                    Params {
+                        cut: Some(Channel::Right),
+                        ..mono
+                    },
+                    source
+                ),
+                [0.75; 2]
+            );
+            for pan in [-1., -0.4, 0., 0.4, 1.] {
+                assert_eq!(sample(Params { pan, swap, ..p }, [1., 0.]), [0.; 2]);
+            }
         }
     }
 

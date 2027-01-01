@@ -130,6 +130,8 @@ pub struct Lane {
     pan: f32,
     swap: bool,
     mono: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cut: Option<crate::mixer::Channel>,
     repeat: u8,
     muted: bool,
     remaining: bool,
@@ -152,6 +154,7 @@ impl Lane {
             pan: p.params.pan,
             swap: p.params.swap,
             mono: p.params.mono,
+            cut: p.params.cut,
             repeat: p.repeat,
             muted: p.muted,
             remaining: p.remaining,
@@ -185,6 +188,7 @@ impl Lane {
                     && t.start < 1e9
                     && t.end.abs() < 1e9
                     && (t.end <= 0. || t.end > t.start)
+                    && t.volume_pct.is_none_or(|n| n <= Track::MAX_VOLUME)
                     && [t.fade_in, t.fade_out]
                         .iter()
                         .all(|s| (0.0..=crate::mixer::MAX_TRACK_FADE).contains(s))
@@ -216,6 +220,7 @@ impl Lane {
             p.params.pan = self.pan;
             p.params.swap = self.swap;
             p.params.mono = self.mono;
+            p.params.cut = self.cut;
             p.repeat = self.repeat;
             p.muted = self.muted;
             p.remaining = self.remaining;
@@ -649,9 +654,11 @@ mod tests {
             start: 5.,
             fade_in: 300.,
             fade_out: 246.5,
+            volume_pct: Some(126),
             ..Default::default()
         });
         p.index = 1;
+        p.params.cut = Some(crate::mixer::Channel::Left);
         let lane = Lane::from(&p, true);
         let session = Snapshot {
             lanes: vec![lane.clone(), Lane::from(&Pane::default(), false), lane],
@@ -664,6 +671,10 @@ mod tests {
         assert_eq!(data.lanes[2].index, 1);
         assert_eq!(data.lanes[2].tracks[1].fade_in, 300.);
         assert_eq!(data.lanes[2].tracks[1].fade_out, 246.5);
+        assert_eq!(data.lanes[2].tracks[1].volume(), 126);
+        assert_eq!(data.lanes[2].tracks[0].volume(), 100);
+        assert_eq!(data.lanes[2].cut, Some(crate::mixer::Channel::Left));
+        assert_eq!(data.lanes[1].cut, None);
         assert!(data.lanes[1].tracks.is_empty());
         assert!(data.lanes[0].playing);
         let mut invalid = data;

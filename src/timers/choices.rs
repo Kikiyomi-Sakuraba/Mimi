@@ -10,6 +10,9 @@ pub struct Choices {
     pub values: [[u16; 5]; 3],
     pub indices: [usize; 3],
     pub relative: bool,
+    pub half: bool,
+    pub midnight_top: bool,
+    pub fine: bool,
     /// Last duration of each fade, even if its switch is off.
     pub fade_seconds: [u16; 2],
 }
@@ -23,6 +26,9 @@ impl Default for Choices {
             ],
             indices: [1, 0, 0],
             relative: false,
+            half: false,
+            midnight_top: false,
+            fine: false,
             fade_seconds: [30, 60],
         }
     }

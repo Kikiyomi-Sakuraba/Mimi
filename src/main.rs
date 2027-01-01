@@ -220,6 +220,7 @@ impl App<'_> {
         self.pointer = (x / self.scale, y / self.scale);
         let icon = if self.panel.page.is_some() {
             match self.panel.hit(self.pointer) {
+                Some(dialogs::Cmd::Hand(_)) => CursorIcon::Grab,
                 Some(dialogs::Cmd::Field(_)) => CursorIcon::Text,
                 Some(dialogs::Cmd::Hue | dialogs::Cmd::Shade) => CursorIcon::Crosshair,
                 Some(dialogs::Cmd::Adjust(_) | dialogs::Cmd::Slide(..)) => CursorIcon::EwResize,
@@ -618,6 +619,7 @@ impl App<'_> {
             | Pan(i)
             | Swap(i)
             | Mono(i)
+            | Cut(i, _)
             | Mute(i)
             | EqToggle(i)
             | EqReset(i)
@@ -631,6 +633,12 @@ impl App<'_> {
                     Pan(_) => p.params.pan = u * 2. - 1.,
                     Swap(_) => p.params.swap ^= true,
                     Mono(_) => p.params.mono ^= true,
+                    Cut(_, side) => {
+                        if p.is_web() {
+                            return;
+                        }
+                        p.params.cut = (p.params.cut != Some(side)).then_some(side);
+                    }
                     Mute(_) => p.muted ^= true,
                     EqToggle(_) => p.eq_on ^= true,
                     EqReset(_) => p.eq = [0.; 10],
@@ -728,6 +736,9 @@ impl App<'_> {
         .min(end)
     }
     fn wheel(&mut self, up: bool) {
+        if self.clock_wheel(up) {
+            return;
+        }
         if self.panel.page.is_some() {
             if let Some(dialogs::Cmd::Adjust(i)) = self.panel.hit(self.pointer) {
                 self.panel_action(dialogs::Cmd::Nudge(i, if up { 1 } else { -1 }));
@@ -757,6 +768,9 @@ impl App<'_> {
         }
     }
     fn mouse_press(&mut self, right: bool) {
+        if self.clock_press(right) {
+            return;
+        }
         self.schedule();
         if self.panel.page.is_some() {
             if let Some(c) = self.panel.hit(self.pointer) {
@@ -866,6 +880,7 @@ impl App<'_> {
         }
     }
     fn release(&mut self) {
+        self.clock_release();
         self.panel.slider = None;
         self.library_release();
         self.panel.range = None;
@@ -1317,6 +1332,7 @@ impl ApplicationHandler<DropEvent> for App<'_> {
                 self.panel.range = None;
                 self.panel.slider = None;
                 self.panel.library_drag = None;
+                self.panel.cancel_clock_drag();
                 if matches!(self.panel.page, Some(Page::Menu(..) | Page::AddMenu(_))) {
                     self.end_panel()
                 }
@@ -1340,6 +1356,8 @@ impl ApplicationHandler<DropEvent> for App<'_> {
                 }
                 let before = self.hit().map(|h| h.action);
                 self.cursor(position.x as f32, position.y as f32);
+                self.panel
+                    .clock_move(self.pointer, self.modifiers.shift_key());
                 if self.panel.page.is_some() {
                     if let Some(Page::Menu(..) | Page::AddMenu(_)) = self.panel.page {
                         self.panel.menu_motion(self.pointer, Instant::now());
@@ -1435,10 +1453,7 @@ impl ApplicationHandler<DropEvent> for App<'_> {
                 self.restore_window();
                 #[cfg(not(windows))]
                 self.window().set_minimized(false);
-                if matches!(
-                    self.panel.page,
-                    Some(Page::ClockEdit(1 | 2) | Page::Check(dialogs::Confirm::Loud))
-                ) {
+                if matches!(self.panel.page, Some(Page::Check(dialogs::Confirm::Loud))) {
                     self.end_panel()
                 }
                 if self.panel.page == Some(Page::Alarm) {

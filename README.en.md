@@ -1,6 +1,6 @@
 # Mimi
 
-**[Download Mimi 1.0.0 for Windows x64 (portable ZIP)](https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/mimi-v1.0.0/Mimi-1.0.0-Portable-Windows-x64.zip)** · [Try the demo](https://kikiyomi-sakuraba.github.io/Mimi/en/) · [日本語](README.md) · [Release notes](docs/CHANGELOG.md) · [Privacy](docs/PRIVACY.md)
+**[Download Mimi 1.1.0 for Windows x64 (portable ZIP)](https://github.com/Kikiyomi-Sakuraba/Mimi/releases/download/mimi-v1.1.0/Mimi-1.1.0-Portable-Windows-x64.zip)** · [Try the demo](https://kikiyomi-sakuraba.github.io/Mimi/en/) · [日本語](README.md) · [Release notes](docs/CHANGELOG.md) · [Privacy](docs/PRIVACY.md)
 
 Mimi is an ASMR player for Windows. Listen to a reading over rain and a crackling fire, then rewind the voice while the background sounds keep playing. Each of the three panes has its own queue, volume, stereo balance and equalizer. Save your mix as a set to play again later.
 
@@ -27,7 +27,9 @@ The file picker accepts multiple files, folders or both. Double-click a folder t
 | Select and organize | **Ctrl+click** toggles a row. **Shift+click** or dragging row numbers selects a range. Drag titles to move tracks within or between panes. Hold **Ctrl** when dropping to copy. |
 | Remove or undo | **Delete** removes selected rows and keeps the files. **Ctrl+Z** undoes up to 20 supported queue edits. Right-click or press **Shift+F10** for the [menu](docs/menu.png). |
 | Seek | Click or drag the waveform. Arrow keys skip 5 seconds, circular arrows skip 10. Click the time to switch between elapsed and remaining time. Hold **Shift** to switch all panes. |
-| Play a section | **Shift+click** the waveform to set the start and **Alt+click** to set the end. The [pencil](docs/edit.png) edits the name, range and [fades](docs/fade.png). An end value of `-10` skips the last 10 seconds. Each fade can last up to 300 seconds. |
+| Play a section | **Shift+click** the waveform to set the start and **Alt+click** to set the end. The [pencil](docs/track-gain-en.png) edits the name, range and fades. An end value of `-10` skips the last 10 seconds. Each fade can last up to 300 seconds. |
+| Listen to one channel | For local files, click **L** on the waveform or pan control to mute the original left channel. Click **R** to mute the right instead. Click the muted side again to restore stereo. Turn on Mono to hear the remaining channel in both ears. |
+| Adjust one track | Edit a queue item and set track gain from 0 to 150%. Each row is independent. Set 100% to reset. Higher values boost the signal. The final browser volume is capped at 100%. |
 | Adjust sound | Scroll over volume for single steps or hold **Shift** for steps of five. Double-click pan to center it or an [EQ band](docs/eq.png) to reset it to 0 dB. Save custom 10-band EQ presets for all panes. |
 
 Mimi plays local WAV, FLAC, MP3, Ogg Vorbis and AAC in M4A, plus supported audio tracks in video files. Opus and DRM-protected files are unsupported. If the output device changes or disconnects, check **Settings → General** and resume playback.
@@ -37,7 +39,9 @@ Under **Settings → Files**, you can add Mimi to Windows **Open with** while ke
 ## Save a mix and set a timer
 
 - The [folder icon](docs/playlist-hint.png) opens playlists. The save icon saves one queue. **Sets** saves the visible panes together, including positions, volumes, repeat modes and EQ. Restoring a set keeps the master volume and output device. Drag saved items into folders to organize them.
-- The [moon](docs/sleep.png) sets a sleep timer for 1–720 minutes. The [clock](docs/alarm.png) sets a one-time alarm for a time of day or a delay. Double-click a preset or press **F2** to edit it. Saving a preset alone does not start a timer.
+- The [moon](docs/sleep-en.png) sets a sleep timer for 1–720 minutes. The [clock](docs/alarm-en.png) sets a one-time alarm for a time of day or [a delay](docs/delay-en.png). Click a hand or its label to select an alarm preset. Use the time buttons for the sleep timer. **Double-click to start the timer or set the alarm immediately.** Click the digits or press **F2** to edit, then press Enter to save the preset.
+- Drag a hand to adjust the alarm in five-minute steps. Hold **Shift** for one-minute steps by default. In 24-hour mode you can place midnight at the top or bottom. In 12-hour mode a full turn switches between AM and PM.
+- On Windows, turn on **Prevent automatic sleep** before setting an alarm to keep the PC awake through that alarm and its snoozes. The display can turn off. Stopping or cancelling the alarm or closing Mimi releases the request. Manual sleep, lid actions and low-battery policies can still put the PC to sleep.
 - Alarm volume is independent of master volume. It starts at 20%. Set it to 0% for a visual alert or up to 150% with confirmation the first time you exceed 100%. Sleep and alarm fades can last up to 10 minutes. The elapsed time includes the time before you fell asleep and any five-minute snoozes.
 
 **Keep Mimi running.** Quitting cancels the alarm. Mimi cannot wake a sleeping PC. If the scheduled time passes during sleep, Mimi tries to sound the alarm when the PC wakes.
@@ -61,7 +65,7 @@ If the next video won’t start, check the site’s autoplay permission. In **Fi
 
 ## Build and license
 
-Mimi 1.0.0 is a Rust rewrite. Active development continues here. The [Classic branch](https://github.com/Kikiyomi-Sakuraba/Mimi/tree/classic) is maintained for critical fixes only.
+Mimi 1.1.0 is a Rust rewrite. Active development continues here. The [Classic branch](https://github.com/Kikiyomi-Sakuraba/Mimi/tree/classic) is maintained for critical fixes only.
 
 For Windows, use Rust 1.91.1, Python 3, MSVC and the Windows SDK. Run these commands in PowerShell.
 

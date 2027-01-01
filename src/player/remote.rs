@@ -134,7 +134,7 @@ impl Player {
         if p.muted || p.remote.hold.is_some() {
             0.
         } else {
-            (p.params.gain * self.master * self.sleep_gain).clamp(0., 1.)
+            (p.settings().gain * self.master * self.sleep_gain).clamp(0., 1.)
         }
     }
     pub(super) fn web_volume(&mut self, i: usize, force: bool) {
@@ -473,6 +473,20 @@ mod tests {
         assert!(p.panes[0].running());
         (p, id)
     }
+    #[test]
+    fn queue_volume_updates_browser_within_media_limits() {
+        let (mut p, _) = opening();
+        let mut t = p.panes[0].track().unwrap().clone();
+        t.volume_pct = Some(50);
+        p.edit(0, 0, t);
+        let volume = p.companion.take_commands();
+        assert!((volume[0]["volume"].as_f64().unwrap() - 0.26).abs() < 1e-5);
+        p.panes[0].params.gain = 1.;
+        p.panes[0].queue[0].volume_pct = Some(150);
+        p.apply(0);
+        assert_eq!(p.companion.take_commands()[0]["volume"], 1.);
+    }
+
     fn report(p: &mut Player, id: &str, state: &str) {
         let m = Media {
             id: id.into(),

@@ -17,12 +17,19 @@ const FRAMES: usize = 512;
 const MIN_BLOCKS: usize = 16;
 type Pair = [f32; 2];
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum Channel {
+    Left,
+    Right,
+}
+
 #[derive(Clone, Copy)]
 pub struct Params {
     pub gain: f32,
     pub pan: f32,
     pub swap: bool,
     pub mono: bool,
+    pub cut: Option<Channel>,
     pub repeat: bool,
     /// Ten gains in dB, low to high. Pass all zeros to bypass the EQ.
     pub eq: [f32; 10],
@@ -40,6 +47,7 @@ impl Default for Params {
             pan: 0.,
             swap: false,
             mono: false,
+            cut: None,
             repeat: false,
             eq: [0.; 10],
             start: 0.,

@@ -40,7 +40,6 @@ pub enum Page {
     Settings,
     Repair,
     Folder(bool, bool),
-    ClockEdit(usize),
     Colors,
     Wallpaper,
     Preview,
@@ -72,6 +71,7 @@ pub enum Cmd {
     Delete(usize),
     Range,
     Swatch(usize),
+    Hand(usize),
     Hue,
     Shade,
     Slide(usize, u16, u16),
@@ -139,6 +139,9 @@ impl Panel {
             if let Some(cmd) = self.color_hit(at) {
                 return Some(cmd);
             }
+        }
+        if let Some(c) = self.clock_hit(at) {
+            return Some(c);
         }
         self.hits
             .iter()
@@ -275,6 +278,9 @@ impl Panel {
                     }
                 }
             }
+        }
+        if let Some(cmd) = self.clock_key(key, shift) {
+            return Some(cmd);
         }
         match key {
             Escape => return Some(Close),
@@ -417,6 +423,7 @@ fn track_fields(t: &Track) -> Vec<String> {
         },
         t.fade_in.to_string(),
         t.fade_out.to_string(),
+        t.volume().to_string(),
     ]
 }
 fn read_track(t: &Track, f: &[String], duration: f64) -> Result<Track, &'static str> {
@@ -440,6 +447,13 @@ fn read_track(t: &Track, f: &[String], duration: f64) -> Result<Track, &'static 
     };
     t.fade_in = fade(&f[3])?;
     t.fade_out = fade(&f[4])?;
+    let pct = f[5]
+        .trim()
+        .parse::<u8>()
+        .ok()
+        .filter(|n| *n <= Track::MAX_VOLUME)
+        .ok_or(tr("音量補正は 0 ～ 150% の整数で指定してください"))?;
+    t.volume_pct = (pct != 100).then_some(pct);
     Ok(t)
 }
 
@@ -692,22 +706,13 @@ pub fn draw(
             448.,
             213.,
         ),
-        ClockEdit(k) => (
-            if k == 0 {
-                tr("スリープタイマー")
-            } else {
-                tr("目覚まし")
-            },
-            if k == 0 { 412. } else { 452. },
-            if k == 0 { 275. } else { 325. },
-        ),
         Wallpaper => (tr("この画像を背景に設定しますか？"), 500., 215.),
         Colors => (tr("アクセントカラー"), 646., 442.),
         Output => (tr("音声の出力先"), 510., 446.),
         Presets(_) => (tr("イコライザー"), 526., 438.),
         Menu(..) | AddMenu(_) => unreachable!(),
         Batch => (tr(batch::TITLE), 610., 564.),
-        Edit(_, _) => (tr("キュー項目を編集"), 500., 546.),
+        Edit(_, _) => (tr("キュー項目を編集"), 500., 576.),
         Library(i) => (
             if i.is_none() {
                 tr("セット")
@@ -735,14 +740,21 @@ pub fn draw(
         Check(_) => (tr("確認"), 492., 208.),
         Sleep => (
             tr("スリープタイマー"),
-            520.,
-            if tm.sleep.is_some() { 220. } else { 335. },
+            600.,
+            if tm.sleep.is_some() { 460. } else { 510. },
         ),
-        Alarm => (
-            tr("目覚まし"),
-            580.,
-            if tm.has_alarm_elapsed() { 579. } else { 545. },
-        ),
+        Alarm => {
+            let compact = size.0 < 765.;
+            (
+                tr("目覚まし"),
+                if compact {
+                    580.
+                } else {
+                    (size.0 - 24.).min(920.)
+                },
+                (size.1 - 24.).min(if compact { 740. } else { 678. }),
+            )
+        }
         Ringing => (tr("目覚まし"), 430., 239.),
     };
     let (x, y) = (((size.0 - w) / 2.).round(), ((size.1 - h) / 2.).round());
@@ -779,7 +791,17 @@ pub fn draw(
         key,
         accent,
     };
-    f.text(23., 32., 18., title, false, w - 80.);
+    if matches!(page, Sleep | Alarm) {
+        let title_w = if page == Alarm { 107. } else { w - 160. };
+        let sz = if f.pen.width(title, 18., true) > title_w {
+            15.
+        } else {
+            18.
+        };
+        f.text(52., 32., sz, title, false, title_w);
+    } else {
+        f.text(23., 32., 18., title, false, w - 80.);
+    }
     let hot = f.target(Close, [x + w - 56., y + 13., 36., 36.]);
     if hot {
         f.pen.round(x + w - 56., y + 13., 36., 36., 7., f.key);
@@ -920,20 +942,28 @@ pub fn draw(
                 f.text(x + 204., 332., 13., tr("秒"), true, 18.);
                 f.track_fade(x, j + 3);
             }
-            f.text(
-                22.,
-                418.,
+            f.pen.rect(x + 22., y + 403., w - 44., 1., f.line);
+            f.text(22., 432., 14., tr("音量補正"), false, 97.);
+            let warning = f.volume_control(129., 432., 183., 5, Track::MAX_VOLUME);
+            f.button(415., 415., 63., "100%", Pick(3), false);
+            let hint = if warning.is_some() {
+                if t.is_web() {
+                    tr("音量を増幅します。ブラウザーの出力上限は 100% です。")
+                } else {
+                    tr("音量を増幅します。適用前にヘッドホンの音量をご確認ください。")
+                }
+            } else if f.panel.fields[5].trim().parse::<u8>() == Ok(0) {
+                tr("この項目は無音で再生されます。")
+            } else {
+                tr("この項目だけに適用します。100% で元の音量に戻ります。")
+            };
+            f.pen.text(
+                hint,
+                x + 22.,
+                y + 476.,
                 12.,
-                tr("秒、分:秒、時:分:秒に対応。終了に −10 と入力すると末尾の10秒前まで。"),
-                true,
-                w - 44.,
-            );
-            f.text(
-                22.,
-                441.,
-                12.,
-                tr("フェードは 0 で無効。秒数を直接入力できます。曲より長い場合は短縮します。"),
-                true,
+                warning.unwrap_or(f.sub),
+                false,
                 w - 44.,
             );
             f.button(22., h - 54., 127., tr("複製して追加"), Alt, false);
@@ -1023,7 +1053,7 @@ pub fn draw(
                 f.footer(w, h, ok)
             }
         }
-        Sleep | Alarm | ClockEdit(_) => clock::draw(&mut f, prefs, tm, page, w, h),
+        Sleep | Alarm => clock::draw(&mut f, prefs, tm, page, w, h),
         Ringing => clock::ringing(&mut f, tm, w, h),
     }
     if !f.panel.error.is_empty() && !matches!(page, Library(_) | Settings | About) {
@@ -1038,7 +1068,9 @@ impl App<'_> {
         match self.panel.slider {
             Some(cmd @ (Hue | Shade)) => self.panel.drag_color(cmd, self.pointer),
             Some(Adjust(_)) => self.settings_slider(x),
-            Some(Slide(..)) if matches!(self.panel.page, Some(Edit(..))) => self.edit_slider(x),
+            Some(Slide(3 | 4, ..)) if matches!(self.panel.page, Some(Edit(..))) => {
+                self.edit_slider(x)
+            }
             Some(Slide(..)) => self.clock_slider_at(x),
             _ => (),
         }
@@ -1070,7 +1102,6 @@ impl App<'_> {
         let fields = match page {
             Settings => vec![],
             Batch => vec![String::new()],
-            ClockEdit(k) => vec![timers::Choices::label(k, prefs.clock.value(k))],
             Folder(set, edit) => vec![if edit {
                 self.store.data.folder_names(set)[self.panel.folder - 2].clone()
             } else {
@@ -1121,14 +1152,13 @@ impl App<'_> {
         }
         self.panel.library_drag = None;
         if self.panel.page.is_some()
-            && (matches!(
-                page,
-                Check(_) | Ringing | ClockEdit(_) | Folder(..) | Help | Autoplay(_)
-            ) || matches!(self.panel.page, Some(Library(_))) && matches!(page, Name(..))
+            && (matches!(page, Check(_) | Ringing | Folder(..) | Help | Autoplay(_))
+                || matches!(self.panel.page, Some(Library(_))) && matches!(page, Name(..))
                 || self.panel.page == Some(Settings)
                     && matches!(page, Colors | Output | About | Preview | Repair)
                 || self.panel.page == Some(Batch) && page == Settings)
         {
+            self.panel.cancel_clock_drag();
             next.resume = Some(Box::new(std::mem::take(&mut self.panel)))
         }
         self.panel = next;
@@ -1151,6 +1181,13 @@ impl App<'_> {
         }
         self.timers.stop_preview();
         self.panel = self.panel.resume.take().map(|p| *p).unwrap_or_default();
+        // A running sleep timer can expire while Help or the alarm is on top.
+        if self.panel.page == Some(Sleep)
+            && self.panel.fields.is_empty()
+            && self.timers.sleep.is_none()
+        {
+            self.panel = Panel::default();
+        }
         self.panel.click = None;
         self.panel.hits.clear();
         self.window().set_ime_allowed(!self.panel.fields.is_empty());
@@ -1386,6 +1423,10 @@ impl App<'_> {
                         }
                     }
                     Pick(n @ 1..=2) => self.panel.set(n, stamp(p.state.position)),
+                    Pick(3) => {
+                        self.panel.set(5, "100".into());
+                        self.panel.error.clear();
+                    }
                     Alt | Apply => match read_track(t, &self.panel.fields, p.row_duration(k)) {
                         Err(e) => self.panel.error = e.into(),
                         Ok(t) => {
@@ -1403,7 +1444,7 @@ impl App<'_> {
             Folder(set, edit) => self.folder_action(set, edit),
             Library(i) => self.library_action(i, c),
             Name(i, k) => self.name_action(i, k, c),
-            Sleep | Alarm | ClockEdit(_) => self.clock_action(page, c),
+            Sleep | Alarm => self.clock_action(page, c),
             Ringing => {
                 if c == Alt {
                     self.timers.snooze()
@@ -1419,16 +1460,16 @@ impl Panel {
     pub fn tip(&self, at: (f32, f32)) -> Option<&'static str> {
         let c = self.hit(at)?;
         let tip = match (self.page?, c) {
-            (ClockEdit(_), Apply) => {
-                tr("この候補だけを保存します。タイマーは開始・変更されません。")
+            (Sleep | Alarm, Pick(0..=4) | Hand(0..=4)) => {
+                tr("候補をダブルクリックで開始。右クリックで編集")
             }
-            (ClockEdit(_), Close) => tr("編集を取り消して戻ります  ·  Esc"),
-            (ClockEdit(_), Slide(..) | Field(_)) => {
-                tr("スライダーまたは数字で指定。Enter でこの候補を保存。")
+            (Sleep | Alarm, Pick(9) | Hand(6)) => tr("数字で入力  ·  F2"),
+            (Alarm, Hand(_)) => tr("針をドラッグ。Shift で刻み幅を切り替え"),
+            (Alarm, Pick(24)) => {
+                tr("今回の目覚ましが終わるまで有効。画面は消灯でき、手動スリープも可能です。")
             }
-            (Sleep | Alarm, Pick(0..=4 | 9)) => {
-                tr("1 回で選択、ダブルクリックまたは F2 でこの候補を編集")
-            }
+            (Alarm, Pick(20)) => tr("針をドラッグ。Shift で刻み幅を切り替え"),
+            (Sleep | Alarm, Pick(29)) => tr("時間候補を初期値に戻す"),
             (Alarm, Pick(5)) => tr("目覚まし専用の音源を選択。ファイルのドロップもできます。"),
             (Alarm, Pick(6)) => tr("内蔵のアラーム音に戻す"),
             (Alarm, Pick(8)) => tr("現在の音量で最長 8 秒間試聴。もう一度押すと停止。"),
@@ -1465,6 +1506,12 @@ impl Panel {
             (Presets(_), Pick(_)) => tr("10 帯域をこのペインに適用し、EQ をオンにします"),
             (Presets(_), Apply) => tr("現在の EQ を全ペインで使えるプリセットとして保存"),
             (Edit(..), Range) => tr("開始と終了のうち近い方のハンドルをドラッグして調整"),
+            (Edit(..), Field(1)) => {
+                tr("秒、分:秒、時:分:秒に対応。終了に −10 と入力すると末尾の10秒前まで。")
+            }
+            (Edit(..), Field(5) | Slide(5, ..) | Pick(3)) => {
+                tr("この項目だけに適用します。100% で元の音量に戻ります。")
+            }
             (Edit(..), Field(2)) => tr("空欄で最後まで。−10 と入力すると末尾の 10 秒前まで。"),
             (Edit(..), Field(3 | 4) | Slide(..)) => {
                 tr("短い秒数は細かく、長い秒数は大きく調整。0 ～ 300 秒。0 で無効。")
@@ -1586,6 +1633,23 @@ mod tests {
         }
         assert_eq!(stamp(3661.125), "1:01:01.125");
     }
+    #[test]
+    fn track_volume_is_unity_by_default_and_bounded() {
+        let t = Track::default();
+        let mut f = track_fields(&t);
+        assert_eq!(f[5], "100");
+        for v in [0, 60, 100, 101, 150] {
+            f[5] = v.to_string();
+            let edit = read_track(&t, &f, 45.).unwrap();
+            assert_eq!(edit.volume(), v);
+            assert_eq!(edit.volume_pct.is_none(), v == 100);
+        }
+        for bad in ["", "151", "-10", "67.5", "65536"] {
+            f[5] = bad.into();
+            assert!(read_track(&t, &f, 45.).is_err());
+        }
+    }
+
     #[test]
     fn negative_tail_and_fades() {
         let mut f = track_fields(&Track::default());

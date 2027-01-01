@@ -126,6 +126,18 @@ pub fn draw(pen: &mut Pen, app: &Player, hit: Hit, pointer: (f32, f32), light: b
         .into(),
         Mono(_) => tr("左右の音声をモノラルにまとめる")
         .into(),
+        Cut(i, side) => {
+            let p = &app.panes[i];
+            if p.is_web() {
+                tr("片チャンネルの消音はローカル音源で使えます")
+            } else if p.params.cut == Some(side) {
+                tr("消音を解除して左右の音を戻す")
+            } else if side == crate::mixer::Channel::Left {
+                tr("元の L を消音して R だけ聴く  ·  モノラルで両耳に")
+            } else {
+                tr("元の R を消音して L だけ聴く  ·  モノラルで両耳に")
+            }.into()
+        }
         Swap(_) => tr("左右の音声を入れ替える").into(),
         Mute(i) => if app.panes[i].muted {
             tr("ミュートを解除")
@@ -143,6 +155,9 @@ pub fn draw(pen: &mut Pen, app: &Player, hit: Hit, pointer: (f32, f32), light: b
                     level,
                     tr("ホイールで調整")
                 )
+            } else if let Some(pct) = p.track().and_then(|t| t.volume_pct) {
+                let base = if p.muted { 0. } else { app.master * level * f32::from(pct) / 100. };
+                format!("{} {:.0}% × {} {:.0}% × {} {}% → {:.1}%", tr("全体"), app.master * 100., tr("ペイン"), level, tr("音量補正"), pct, if p.is_web() { base.min(100.) } else { base })
             } else if p.is_web() {
                 format!(
                     "{} {:.0}% × {} {:.0}% → {} {:.1}%",
@@ -217,8 +232,13 @@ pub fn draw(pen: &mut Pen, app: &Player, hit: Hit, pointer: (f32, f32), light: b
         }
         Remove(..) => tr("キューから外す  ·  元のファイルは残ります")
         .into(),
-        Edit(..) => tr("表示名・再生範囲・フェードを編集")
-        .into(),
+        Edit(i,k) => {
+            let label = tr("表示名・再生範囲・フェード・音量補正を編集");
+            match app.panes[i].queue.get(k).and_then(|t| t.volume_pct) {
+                Some(n) => format!("{label}  ·  {} {n}%",tr("音量補正")),
+                None => label.into()
+            }
+        }
         EqOpen(i) => if app.panes[i].eq_open {
             tr("イコライザーを閉じる")
         } else {

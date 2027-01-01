@@ -1,6 +1,8 @@
 //! Only settings persist. Deadlines use wall time so we can check sleep first,
 //! then ring once when the computer resumes. Audio progress uses a monotonic clock.
 use crate::i18n::t as tr;
+#[cfg(windows)]
+mod awake;
 pub mod choices;
 pub mod fade;
 use crate::{
@@ -316,6 +318,8 @@ pub struct Timers {
     pub alarm: Option<f64>,
     pub alarm_setting: Option<(usize, u16)>,
     pub snoozing: bool,
+    #[cfg(windows)]
+    awake: Option<awake::Awake>,
     // This timestamp survives snoozes and audio-only edits. It is not a
     // recurring deadline and is never saved when the app exits.
     armed_at: Option<f64>,
@@ -332,6 +336,20 @@ pub struct Timers {
 }
 
 impl Timers {
+    #[cfg(windows)]
+    pub fn keeping_awake(&self) -> bool {
+        self.awake.is_some()
+    }
+    #[cfg(windows)]
+    pub fn set_keep_awake(&mut self, on: bool) -> bool {
+        if !on {
+            self.awake = None;
+        } else if self.awake.is_none() {
+            self.awake = awake::Awake::request();
+        }
+        self.keeping_awake() == on
+    }
+
     pub fn schedule_alarm(&mut self, t: f64, end: f64, setting: (usize, u16)) {
         if self.alarm != Some(end) || self.alarm_setting != Some(setting) || self.armed_at.is_none()
         {
@@ -353,15 +371,13 @@ impl Timers {
         Some(trf!("{} 時間 {} 分", minutes / 60, minutes % 60))
     }
 
-    pub fn has_alarm_elapsed(&self) -> bool {
-        self.armed_at.is_some() || self.last_alarm_minutes.is_some()
-    }
-
     pub fn stop(&mut self) {
         self.stop_at(now());
     }
 
     fn stop_at(&mut self, t: f64) {
+        #[cfg(windows)]
+        self.set_keep_awake(false);
         if self.ringing || self.snoozing {
             self.last_alarm_minutes = self.minutes_since_arming(t);
         }
@@ -562,7 +578,7 @@ impl Timers {
     }
 }
 
-fn sleep_gain(left: f64, fade: u32) -> f32 {
+pub(crate) fn sleep_gain(left: f64, fade: u32) -> f32 {
     if fade == 0 {
         1.
     } else {
@@ -739,6 +755,23 @@ mod tests {
         tm.ringing = true;
         tm.end_sound(60_660.);
         assert_eq!(tm.alarm_elapsed(70_000.).as_deref(), Some("0 時間 11 分"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn sleep_prevention_lasts_through_snooze_and_ends_on_stop() {
+        let mut tm = Timers::default();
+        assert!(!tm.keeping_awake());
+        assert!(tm.set_keep_awake(true));
+        tm.schedule_alarm(0., 60., (choices::DELAY, 1));
+        tm.alarm = None;
+        tm.ringing = true;
+        tm.snooze_at(65.);
+        assert!(tm.keeping_awake());
+        tm.stop_at(90.);
+        assert!(!tm.keeping_awake());
+        tm.schedule_alarm(100., 160., (choices::DELAY, 1));
+        assert!(!tm.keeping_awake());
     }
 
     #[test]

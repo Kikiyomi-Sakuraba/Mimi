@@ -3,6 +3,7 @@
 use crate::i18n::t as tr;
 use crate::{
     art::{self, Cache},
+    mixer::Channel,
     paint::{blend, Ink, Pen},
     player::{Pane, Player, Track},
 };
@@ -55,6 +56,7 @@ pub enum Action {
     Repeat(usize),
     Shuffle(usize),
     Mono(usize),
+    Cut(usize, Channel),
     Swap(usize),
     Mute(usize),
     Volume(usize),
@@ -1009,6 +1011,40 @@ impl View<'_, '_, '_> {
         }
     }
 
+    fn channel_label(&mut self, i: usize, p: &Pane, side: Channel, x: f32, y: f32, wave: bool) {
+        let c = self.theme();
+        let cut = !p.is_web() && p.params.cut == Some(side);
+        let hot = self.hit(Cut(i, side), x - 9., y - 10., 18., 20.);
+        let bg = if wave { c.wave } else { c.card };
+        let color = if p.is_web() {
+            blend(bg, c.dim, 0.5)
+        } else if cut {
+            c.hot
+        } else if hot {
+            self.colors[i]
+        } else if wave {
+            c.soft
+        } else {
+            c.dim
+        };
+        if cut || hot && !p.is_web() {
+            self.pen.round(
+                x - 8.,
+                y - 9.,
+                16.,
+                18.,
+                4.,
+                blend(bg, color, if hot { 0.24 } else { 0.14 }),
+            );
+        }
+        let label = if side == Channel::Left { "L" } else { "R" };
+        self.pen
+            .center(label, x, y, if wave { 11. } else { 12. }, color, cut || hot);
+        if cut {
+            self.pen
+                .line(&[(x - 5., y + 5.), (x + 5., y - 5.)], 1.4, color);
+        }
+    }
     fn wave(&mut self, i: usize, p: &Pane, x: f32, y: f32, w: f32, h: f32) {
         let c = self.theme();
         let a = self.colors[i];
@@ -1056,11 +1092,11 @@ impl View<'_, '_, '_> {
         } else {
             (left, left + length)
         };
-        for (k, label) in ["L", "R"].iter().enumerate() {
+        for (k, side) in [Channel::Left, Channel::Right].into_iter().enumerate() {
             let center = y + (h - 20.) * (0.25 + 0.5 * k as f32) + 2.;
             self.pen.rect(left, center, length, 1., c.rail);
-            self.pen
-                .text(label, x + 6., center, 10., c.soft, false, 12.);
+            self.channel_label(i, p, side, x + 9.5, center, true);
+            let cut = p.params.cut == Some(side);
             if samples.is_empty() {
                 continue;
             }
@@ -1072,6 +1108,9 @@ impl View<'_, '_, '_> {
                 let amp = peak.min(1.) * (h - 20.) * 0.23;
                 let tx = left + j as f32 / scale;
                 let mut ink = if tx < position { a } else { muted };
+                if cut {
+                    ink = blend(c.wave, ink, 0.25);
+                }
                 if clipped && (tx < lo || tx > hi) {
                     ink = blend(c.wave, ink, 0.36);
                 }
@@ -1210,9 +1249,9 @@ impl View<'_, '_, '_> {
             c.soft,
             false,
         );
-        self.pen.center("L", pan - 8., y, 12., c.dim, false);
+        self.channel_label(i, p, Channel::Left, pan - 10., y, false);
         self.slider(Pan(i), pan, y, rail, (p.params.pan + 1.) * 0.5, a);
-        self.pen.center("R", pan + rail + 8., y, 12., c.dim, false);
+        self.channel_label(i, p, Channel::Right, pan + rail + 10., y, false);
 
         let mut mx = x;
         let my = l.buttons;
@@ -1493,7 +1532,8 @@ impl View<'_, '_, '_> {
             ..
         } = row;
         let hover_edit = self.hit(Edit(i, k), edit - 14., center - 15., 28., 30.);
-        let active = t.start > 0. || t.end != 0. || t.fade_in != 0. || t.fade_out != 0.;
+        let active =
+            t.start > 0. || t.end != 0. || t.fade_in != 0. || t.fade_out != 0. || t.volume() != 100;
         let pencil = if hover_edit || active || hot {
             a
         } else {

@@ -1,4 +1,4 @@
-Mimi 1.0.0 — Windows x64 third-party notices
+Mimi 1.1.0 — Windows x64 third-party notices
 Mimi and Symphonia are distributed under MPL 2.0. See LICENSE.
 Mimi source accompanies the binary in the source folder.
 For each crate below, the URL identifies the corresponding unmodified source.

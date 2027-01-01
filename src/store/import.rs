@@ -311,6 +311,7 @@ impl Source {
             end: if c.tail > 0. { -c.tail } else { c.end },
             fade_in: c.fade_in,
             fade_out: c.fade_out,
+            volume_pct: None,
         })
     }
 }
@@ -386,6 +387,7 @@ impl List<'_> {
                 pan: (m.balance.clamp(-100., 100.) / 20. + 0.5).floor() as f32 / 5.,
                 swap: m.flip,
                 mono: m.mono,
+                cut: None,
                 repeat: if m.repeat <= 2 { m.repeat } else { 0 },
                 muted: false,
                 remaining: false,

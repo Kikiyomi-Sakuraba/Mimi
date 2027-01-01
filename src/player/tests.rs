@@ -553,3 +553,21 @@ fn disconnect_rebinds_once_paused_and_manual_reconnect_cancels_retry() {
         assert!(!p.output_failed(), "{:?}", p.output_error);
     }
 }
+
+#[test]
+fn separate_row_volume_keeps_pane_gain_and_playhead() {
+    let mut p = model();
+    add(&mut p, 0, &["same.wav", "same.wav"]);
+    p.panes[0].params.gain = 0.6;
+    p.panes[0].state.position = 13.;
+    let mut t = p.panes[0].queue[0].clone();
+    t.volume_pct = Some(150);
+    p.edit(0, 0, t);
+    assert!((p.panes[0].settings().gain - 0.9).abs() < 1e-6);
+    assert_eq!(p.panes[0].state.position, 13.);
+    p.panes[0].muted = true;
+    assert_eq!(p.panes[0].settings().gain, 0.);
+    p.panes[0].muted = false;
+    p.select(0, 1, false);
+    assert_eq!(p.panes[0].settings().gain, 0.6);
+}

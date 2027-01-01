@@ -40,6 +40,9 @@ pub struct Track {
     pub end: f64,
     pub fade_in: f64,
     pub fade_out: f64,
+    /// None is unity for existing queues and unedited rows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub volume_pct: Option<u8>,
 }
 
 /// A size and timestamp are evidence for a folder repair, not a content hash.
@@ -80,6 +83,10 @@ impl From<PathBuf> for Track {
     }
 }
 impl Track {
+    pub const MAX_VOLUME: u8 = 150;
+    pub fn volume(&self) -> u8 {
+        self.volume_pct.unwrap_or(100).min(Self::MAX_VOLUME)
+    }
     pub fn is_web(&self) -> bool {
         self.web.is_some()
     }
@@ -317,6 +324,7 @@ impl Pane {
         s.repeat = self.repeat == 1;
         s.eq = if self.eq_on { self.eq } else { [0.; 10] };
         if let Some(track) = self.track() {
+            s.gain *= f32::from(track.volume()) / 100.;
             s.start = track.start;
             s.end = track.end;
             s.fade_in = track.fade_in;
