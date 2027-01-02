@@ -6,6 +6,18 @@ Mimi is an ASMR player for Windows. Listen to a reading over rain and a cracklin
 
 ![Mimi with three independent playback panes](docs/player-en.png)
 
+## Wake up to a favorite track
+
+Let the sleep timer fade out the rain and your bedtime story. Choose a separate audio file for the morning alarm.
+
+Set the dial to 7 AM, or choose “After a delay” for a 30-minute nap. Double-click a hand to set the alarm.
+
+Give the alarm its own volume and let it fade in over a minute. Need a little longer? Snooze for five minutes.
+
+![Mimi’s 24-hour alarm dial with a sun at noon and a moon at midnight](docs/alarm-en.png)
+
+> Keep Mimi open and your PC awake. Mimi can prevent automatic sleep while the alarm is set, but it can’t wake a sleeping PC.
+
 ## Start listening
 
 1. Extract the entire ZIP to a new writable folder and run `Mimi.exe`. Keep the `demo` folder beside it for the sample tracks and alarm. The executable is unsigned and requires no installer.
